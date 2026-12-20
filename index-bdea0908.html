@@ -1,0 +1,2137 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>فلوسي</title>
+<meta name="description" content="تطبيق مصاريف شخصي: المرتب، الالتزامات، الأقساط، المصادر (الحساب والكروت) ورصيد البنك. كل البيانات على الموبايل.">
+<meta name="theme-color" content="#0A0D12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="فلوسي">
+<style>
+/* فلوسي 2 — dark. All data on device. */
+:root{
+  --bg:#0A0D12;
+  --bg2:#0D1219;
+  --card:#131A23;
+  --card2:#0F151D;
+  --line:#222C39;
+  --line2:#1B2431;
+  --ink:#EAF0F6;
+  --ink2:#CFE0EE;
+  --muted:#8695A8;
+  --muted2:#66788D;
+  --mint:#3DDC97;
+  --mint-2:#2FC98A;
+  --gold:#F2C14E;
+  --violet:#A98BFF;
+  --danger:#FF7B72;
+  --ok:#3DDC97;
+  --radius:18px;
+  --shadow:0 10px 28px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;padding:0;max-width:100%;overflow-x:hidden}
+body{
+  background:
+    radial-gradient(620px 300px at 80% -140px, rgba(61,220,151,.13), rgba(61,220,151,0) 70%),
+    radial-gradient(520px 260px at 0% 0%, rgba(169,139,255,.07), rgba(169,139,255,0) 70%),
+    var(--bg);
+  color:var(--ink);
+  font-family:"SF Arabic","Noto Sans Arabic","Segoe UI",-apple-system,BlinkMacSystemFont,Tahoma,"Helvetica Neue",Arial,sans-serif;
+  font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh;
+}
+a{color:inherit;text-decoration:none}
+h1,h2,h3{margin:0;font-weight:700}
+h2{font-size:15px}
+button{font-family:inherit}
+.app{max-width:480px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inset-bottom))}
+.num,.amt,.vl,.mn-label,.cmp-val{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+
+/* ---------- app bar ---------- */
+.bar{
+  position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;
+  padding:calc(10px + env(safe-area-inset-top)) 0 10px;
+  background:linear-gradient(to bottom,rgba(10,13,18,.96) 62%,rgba(10,13,18,0));
+  backdrop-filter:blur(8px);
+}
+.brand{display:flex;align-items:center;gap:8px}
+.dotmark{width:8px;height:8px;border-radius:3px;background:var(--mint);box-shadow:0 0 14px rgba(61,220,151,.85)}
+.bname{font-size:16px;font-weight:800;letter-spacing:.2px;color:var(--ink2)}
+.bar-title{flex:1;text-align:center;font-size:15px;font-weight:700;color:var(--ink2)}
+.iconbtn{
+  width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:#10161E;color:#93A5B8;
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;cursor:pointer;padding:0;
+}
+.iconbtn svg{width:17px;height:17px;display:block}
+.iconbtn.plain{background:transparent;border-color:#1E2733}
+.bar .spacer{margin-inline-start:auto}
+
+/* ---------- hero ---------- */
+.hero{position:relative;padding:14px 0 2px;margin-bottom:6px}
+.hero:before{
+  content:"";position:absolute;top:-80px;right:-40px;width:300px;height:250px;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(61,220,151,.18),rgba(61,220,151,0) 72%);
+}
+.hlabel{font-size:12.5px;font-weight:700;color:#9BB0C4;letter-spacing:.2px;position:relative}
+.hamt{display:flex;align-items:baseline;gap:8px;margin:2px 0 3px;position:relative}
+.hamt .num{font-size:48px;font-weight:800;letter-spacing:-2.2px;line-height:1.08}
+.hamt .cur{font-size:14px;font-weight:700;color:var(--mint)}
+.hsub{font-size:11.5px;color:#6E8095;margin-bottom:14px;position:relative}
+.track{height:6px;border-radius:99px;background:#1B2431;overflow:hidden;position:relative}
+.track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2FC98A,#5BE8AE);box-shadow:0 0 16px rgba(61,220,151,.45)}
+.track.over i{background:linear-gradient(90deg,#E0663F,#F2C14E);box-shadow:0 0 16px rgba(242,193,78,.35)}
+.hfoot{display:flex;justify-content:space-between;font-size:11.5px;color:#8A9AAD;margin-top:8px;font-weight:600;position:relative}
+.hfoot b{color:#D9E5F0;font-variant-numeric:tabular-nums}
+
+/* ---------- section head ---------- */
+.sechead{display:flex;align-items:center;justify-content:space-between;margin:20px 0 9px}
+.sechead h3{font-size:12.5px;font-weight:700;color:#9BB0C4;letter-spacing:.2px}
+.sechead span,.sechead a{font-size:11px;color:#5F7288;font-weight:700}
+
+/* ---------- stats ---------- */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.stat{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+.stat .lb{font-size:11px;color:#7E90A4;font-weight:600}
+.stat .vl{font-size:19px;font-weight:800;text-align:right;line-height:1.3;display:block}
+.stat .ft{font-size:10px;color:#5F7288;margin-top:1px;display:block}
+.stat .ft.warn{color:var(--gold)}
+
+/* ---------- money list ---------- */
+.money{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.mrow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line2)}
+.mrow:last-child{border-bottom:0}
+.oic{width:32px;height:32px;border-radius:11px;flex:0 0 auto;background:rgba(255,255,255,.05);color:var(--c,var(--mint));display:inline-flex;align-items:center;justify-content:center}
+.oic svg{width:16px;height:16px;display:block}
+.mrow .mid{flex:1;min-width:0}
+.mrow .t{font-size:12.5px;font-weight:800;display:block;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow .s{font-size:10px;color:#6E8095;font-weight:600;display:block;margin-top:1px}
+.mrow .amt{font-size:14.5px;font-weight:800;white-space:nowrap}
+.pay{
+  font-size:10px;font-weight:800;color:var(--gold);background:rgba(242,193,78,.12);
+  border:1px solid rgba(242,193,78,.3);border-radius:9px;padding:4px 10px;cursor:pointer;white-space:nowrap;
+}
+.pay.done{color:var(--mint);background:rgba(61,220,151,.1);border-color:rgba(61,220,151,.28)}
+.mrow.tot{background:#0E1A17;border-top:1px solid var(--line)}
+.mrow.tot .t{font-size:11.5px;color:#BBD6C9}
+.mrow.tot .amt{color:var(--mint)}
+.mrow.tot .s{color:#6E8095}
+.c-acc{--c:var(--mint)}
+.c-card{--c:var(--gold)}
+.c-wallet{--c:var(--violet)}
+
+/* ---------- plain list ---------- */
+.list{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line2)}
+.row:last-child{border-bottom:0}
+.row .mid{flex:1;min-width:0}
+.row .t{font-size:12.5px;font-weight:700;display:block;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .s{font-size:10px;color:#6E8095;display:flex;align-items:center;gap:5px;margin-top:1px;font-weight:600}
+.row .amt{font-size:13.5px;font-weight:800;white-space:nowrap}
+.chip-s{font-size:9px;font-weight:800;padding:1px 6px;border-radius:99px;color:var(--c,var(--mint));background:rgba(255,255,255,.07)}
+.del-btn{border:0;background:transparent;color:#46586C;padding:4px;cursor:pointer;display:inline-flex;flex:0 0 auto}
+.del-btn svg{width:16px;height:16px}
+.empty{color:#5F7288;font-size:12px;padding:16px 12px;text-align:center}
+
+/* ---------- buttons ---------- */
+.fab{
+  position:fixed;left:16px;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:60;
+  max-width:448px;margin:0 auto;height:52px;border:0;border-radius:16px;
+  background:linear-gradient(140deg,#2FC98A,#4BE3A4);color:#06110C;font-size:15px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 14px 30px rgba(47,201,138,.26);cursor:pointer;
+}
+.fab svg{width:18px;height:18px}
+.save{
+  width:100%;height:50px;border:0;border-radius:14px;margin-top:10px;
+  background:linear-gradient(140deg,#2FC98A,#4BE3A4);color:#06110C;font-size:15px;font-weight:800;
+  box-shadow:0 14px 28px rgba(47,201,138,.22);cursor:pointer;
+}
+.save:disabled{background:#1C2632;color:#5A6A7C;box-shadow:none;cursor:default}
+.mini-btn{
+  border:1px solid rgba(61,220,151,.4);background:rgba(61,220,151,.1);color:#BFF3D8;
+  border-radius:9px;padding:5px 9px;font-size:10.5px;font-weight:800;cursor:pointer;white-space:nowrap;
+}
+.mini-btn.gold{border-color:rgba(242,193,78,.35);background:rgba(242,193,78,.1);color:#F7D68C}
+.wide-btn{
+  display:block;width:100%;text-align:center;border:1px solid var(--line);background:#10161E;
+  border-radius:14px;padding:12px;font-weight:700;font-size:13.5px;margin-bottom:8px;color:var(--ink2);cursor:pointer;
+}
+.wide-btn.ghost{background:transparent;color:var(--muted)}
+.danger-btn{
+  width:100%;border:1px solid rgba(255,123,114,.28);background:rgba(255,123,114,.08);color:var(--danger);
+  border-radius:14px;padding:12px;font-weight:700;font-size:13.5px;cursor:pointer;
+}
+.link{color:var(--mint);font-size:11.5px;font-weight:800}
+
+/* ---------- cards ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.card-head .muted{font-size:11px;color:#5F7288;font-weight:700}
+.hintbox{
+  background:rgba(61,220,151,.07);border:1px solid rgba(61,220,151,.16);color:#7FE3B4;
+  border-radius:12px;padding:7px 11px;font-size:10.5px;font-weight:600;margin-bottom:10px;margin-top:7px;
+}
+.hintbox.warn{background:rgba(242,193,78,.08);border-color:rgba(242,193,78,.22);color:#F2C14E}
+
+/* ---------- toast ---------- */
+.toast{
+  position:fixed;inset-inline:0;top:calc(14px + env(safe-area-inset-top));margin:0 auto;width:max-content;max-width:88%;
+  background:#182230;color:#EAF0F6;border:1px solid #2A3746;font-size:12.5px;font-weight:700;
+  padding:9px 16px;border-radius:99px;z-index:120;box-shadow:0 12px 28px rgba(0,0,0,.45);
+  transition:opacity .25s,transform .25s;
+}
+.toast.hide{opacity:0;transform:translateY(-8px)}
+
+/* ---------- bottom nav ---------- */
+.nav{
+  position:fixed;bottom:0;inset-inline:0;z-index:50;max-width:480px;margin:0 auto;
+  display:flex;align-items:flex-end;background:rgba(13,18,25,.96);backdrop-filter:blur(12px);
+  border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+}
+.nav[hidden]{display:none}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:700;color:#5F7288;padding:6px 0}
+.nav-item svg{width:21px;height:21px}
+.nav-item.active{color:var(--mint)}
+.nav-add{
+  flex:0 0 auto;width:52px;height:52px;margin:0 6px;border-radius:17px;
+  background:linear-gradient(145deg,#2FC98A,#4BE3A4);color:#06110C;display:flex;align-items:center;justify-content:center;
+  transform:translateY(-12px);box-shadow:0 12px 24px rgba(47,201,138,.3);
+}
+.nav-add svg{width:24px;height:24px}
+body.auth .nav{display:none}
+body.no-fab .fab{display:none}
+
+/* ---------- add expense ---------- */
+.amtbox{text-align:center;padding:2px 0 2px;position:relative}
+.amtbox:before{
+  content:"";position:absolute;top:-80px;right:0;left:0;height:200px;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(61,220,151,.14),rgba(61,220,151,0) 72%);
+}
+.amtbox .num{font-size:44px;font-weight:800;letter-spacing:-1.8px;position:relative;line-height:1.1}
+.amtbox .cur{font-size:14px;font-weight:700;color:var(--mint);margin-inline-start:6px;position:relative}
+.amtbox .dt{font-size:10.5px;color:#6E8095;margin-top:2px;position:relative}
+.slabel{font-size:11.5px;font-weight:700;color:#9BB0C4;margin:11px 2px 6px;display:flex;justify-content:space-between;align-items:center}
+.slabel span{font-size:10px;color:#5F7288;font-weight:600}
+.srcsel{
+  width:100%;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);
+  border-radius:14px;padding:8px 11px;color:var(--ink);cursor:pointer;text-align:right;
+}
+.srcsel .oic{width:30px;height:30px;border-radius:10px}
+.srcsel .tx{flex:1;min-width:0}
+.srcsel b{display:block;font-size:12.5px;font-weight:800}
+.srcsel i{font-style:normal;font-size:10px;color:#6E8095}
+.srcsel .chev{color:#5F7288;display:inline-flex}
+.srcsel .chev svg{width:16px;height:16px}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.cat{
+  border:1px solid var(--line);background:#10161E;border-radius:12px;padding:6px 2px 5px;
+  display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;transition:.15s;color:#93A5B8;
+}
+.cat-emoji{font-size:17px;line-height:1.2;display:flex;align-items:center;justify-content:center;color:#9BB0C4}
+.cat-emoji svg{width:17px;height:17px;display:block}
+.cat.on .cat-emoji{color:var(--mint)}
+.cat-name{font-size:9.5px;font-weight:700;text-align:center;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.cat.on{background:rgba(61,220,151,.12);border-color:rgba(61,220,151,.45);color:#BFF3D8}
+.note-input{
+  width:100%;border:1px solid var(--line);background:var(--card2);border-radius:13px;padding:11px 13px;
+  font-family:inherit;font-size:15px;color:var(--ink);margin-top:8px;padding-top:9px;padding-bottom:9px;
+}
+.note-input::placeholder{color:#54657A}
+.note-input:focus,.field input:focus,.field select:focus{outline:1px solid rgba(61,220,151,.5);border-color:rgba(61,220,151,.5)}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:8px}
+.key{
+  height:46px;border-radius:12px;border:1px solid #1E2733;background:#10161E;
+  font-size:19px;font-weight:700;color:#E4EDF5;cursor:pointer;
+}
+.key:active{background:#16202B}
+.key.fn{font-size:15px;color:#7E90A4;display:flex;align-items:center;justify-content:center}
+.key.fn svg{width:20px;height:20px}
+.quick{display:flex;gap:7px;margin-top:8px}
+.quick-btn{
+  flex:1;border:1px dashed #24303E;background:#0F151D;color:#8FA3B8;border-radius:11px;padding:7px 0;
+  font-size:11.5px;font-weight:800;cursor:pointer;direction:ltr;
+}
+.quick-btn:active{background:#131C26}
+
+/* ---------- picker sheet ---------- */
+.sheet-backdrop{position:fixed;inset:0;background:rgba(4,7,11,.62);z-index:100;display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(2px)}
+.sheet{
+  background:#111823;border:1px solid var(--line);width:100%;max-width:480px;
+  border-radius:22px 22px 0 0;padding:16px 16px calc(24px + env(safe-area-inset-bottom));
+  max-height:88vh;overflow:auto;
+}
+.sheet h2{font-size:14.5px;margin-bottom:10px;color:var(--ink2)}
+.sheet-actions{display:flex;gap:8px;margin-top:12px}
+.sheet-actions .save{flex:1;margin-top:0;height:48px}
+.btn-plain{flex:1;border:1px solid var(--line);background:#0F151D;color:var(--muted);border-radius:14px;padding:13px;font-size:14px;font-weight:700;cursor:pointer}
+.pickrow{
+  width:100%;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);
+  border-radius:14px;padding:10px 12px;margin-bottom:7px;color:var(--ink);cursor:pointer;text-align:right;
+}
+.pickrow .mid{flex:1;min-width:0}
+.pickrow b{display:block;font-size:12.5px;font-weight:800}
+.pickrow i{font-style:normal;font-size:10px;color:#6E8095}
+.pickrow .rd{width:18px;height:18px;border-radius:50%;border:1.6px solid #38465A;flex:0 0 auto;position:relative}
+.pickrow.on{border-color:rgba(61,220,151,.55);background:#132219}
+.pickrow.on .rd{border-color:var(--mint)}
+.pickrow.on .rd:after{content:"";position:absolute;inset:3.4px;border-radius:50%;background:var(--mint)}
+
+/* ---------- month ---------- */
+.monthnav{display:flex;align-items:center;justify-content:space-between;margin:4px 0 6px}
+.mn-btn{width:36px;height:36px;border-radius:11px;background:#10161E;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--ink2);cursor:pointer}
+.mn-btn svg{width:16px;height:16px}
+.mn-btn.off{opacity:.3;pointer-events:none}
+.mn-label{font-weight:800;font-size:14px}
+.cmp{margin-bottom:11px}
+.cmp:last-child{margin-bottom:0}
+.cmp-head{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}
+.cmp-name{font-weight:700;color:#C6D6E6}
+.cmp-name svg{width:14px;height:14px;vertical-align:-2px;margin-inline-end:4px;color:#8FA3B8}
+.catrow .cat-ic{display:flex;align-items:center;justify-content:center;color:#8FA3B8}
+.catrow .cat-ic svg{width:16px;height:16px;display:block}
+.cmp-val{font-weight:800;font-size:11.5px;color:#9BB0C4}
+.cmp-val .muted{color:#5F7288;font-weight:600}
+.cmp-bars{display:flex;flex-direction:column;gap:3px}
+.cmp-bar{height:7px;background:#1B2431;border-radius:99px;overflow:hidden}
+.cmp-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2FC98A,#4BE3A4)}
+.cmp-bar i.prev{background:#33445A}
+.daygroup{margin-top:10px}
+.dayhead{display:flex;justify-content:space-between;font-size:10.5px;font-weight:800;color:#7E90A4;padding:4px 4px 5px}
+.dayhead b{color:#C6D6E6;font-variant-numeric:tabular-nums}
+.kv{display:flex;justify-content:space-between;align-items:center;padding:7px 0;font-size:12.5px;border-bottom:1px solid var(--line2)}
+.kv:last-child{border-bottom:0}
+.kv span{color:#7E90A4}
+.kv b{font-variant-numeric:tabular-nums;color:var(--ink)}
+.kv b.warn{color:var(--gold)}
+.kv b.ok{color:var(--mint)}
+.kv b.path{font-size:10.5px;font-weight:600;color:var(--muted2);direction:ltr}
+
+/* ---------- forms ---------- */
+.form{display:flex;flex-direction:column;gap:10px}
+.field{display:flex;flex-direction:column;gap:4px;font-size:11.5px;font-weight:700;color:#7E90A4}
+.field input:not([type="radio"]),.field select{
+  border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-family:inherit;font-size:15px;
+  color:var(--ink);background:var(--card2);width:100%;appearance:none;
+}
+.seg{display:flex;gap:8px}
+.seg label{
+  flex:1;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;
+  border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card2);color:var(--ink2);cursor:pointer;
+}
+.seg input[type="radio"]{appearance:auto;-webkit-appearance:auto;width:15px;height:15px;accent-color:var(--mint);background:transparent;border:0;padding:0}
+.fine{font-size:11.5px;color:#66788D;margin:4px 0;line-height:1.6}
+code{background:#10161E;border-radius:6px;padding:1px 5px;font-size:11px;direction:ltr;display:inline-block;color:#9BB0C4}
+.catline{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;border-bottom:1px solid var(--line2)}
+.catline:last-child{border-bottom:0}
+.catrow{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:6px;align-items:center;padding:6px 0;min-width:0}
+.catrow input{
+  border:1px solid #1E2733;background:#0F151D;border-radius:9px;width:100%;padding:7px 8px;
+  font-family:inherit;font-size:14px;color:var(--ink);min-width:0;
+}
+.catrow .emoji-input{text-align:center}
+.catrow input:focus{outline:1px solid rgba(61,220,151,.4);border-color:rgba(61,220,151,.4)}
+
+/* ---------- auth ---------- */
+body.auth{background:radial-gradient(700px 380px at 50% -60px,rgba(61,220,151,.14),rgba(10,13,18,0) 70%),var(--bg)}
+.auth-wrap,.setup-wrap{padding:9vh 0 40px;text-align:center}
+.setup-wrap{padding-top:3vh;text-align:right}
+.logo-mark{width:66px;height:66px;border-radius:20px;background:linear-gradient(145deg,#1B2A24,#101A16);border:1px solid rgba(61,220,151,.25);display:inline-flex;align-items:center;justify-content:center;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+.logo-mark svg{width:30px;height:30px;color:var(--mint)}
+.auth-title{font-size:24px;margin-top:12px;letter-spacing:-.5px}
+.auth-sub{color:#6E8095;font-size:12.5px;margin:4px 0 18px}
+.dots{display:flex;justify-content:center;gap:10px;margin:6px 0 16px;direction:ltr}
+.dots i{width:13px;height:13px;border-radius:99px;background:#16202B;border:1.5px solid #2A3746}
+.dots i.on{background:var(--mint);border-color:var(--mint);box-shadow:0 0 12px rgba(61,220,151,.5)}
+.pinpad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:14px}
+.pinpad button{height:56px;border-radius:14px;border:1px solid #1E2733;background:#10161E;font-size:21px;font-weight:700;color:var(--ink);cursor:pointer}
+.pinpad button:active{background:#16202B}
+.setup-wrap .card{text-align:right}
+.errbox{background:rgba(255,123,114,.1);border:1px solid rgba(255,123,114,.3);color:var(--danger);border-radius:12px;padding:9px 12px;font-size:12px;margin-bottom:10px;font-weight:700}
+
+/* ---------- commitments ---------- */
+.crow{padding:10px 12px;border-bottom:1px solid var(--line2)}
+.crow:last-child{border-bottom:0}
+.crow-top{display:flex;align-items:center;gap:10px}
+.inst-foot{display:flex;align-items:center;gap:8px;margin-top:6px}
+.inst-bar{flex:1;height:5px;background:#1B2431;border-radius:99px;overflow:hidden}
+.inst-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2FC98A,#4BE3A4)}
+.inst-end{font-size:10px;color:#8FBFA9;white-space:nowrap;background:rgba(61,220,151,.08);border:1px solid rgba(61,220,151,.16);border-radius:99px;padding:2px 8px}
+.row-amount{font-weight:800;font-size:14px;font-variant-numeric:tabular-nums;direction:ltr;white-space:nowrap}
+.row-amount.muted{color:var(--muted2)}
+.avatar{width:32px;height:32px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:15px;flex:0 0 auto;background:rgba(255,255,255,.05);color:#9BB0C4}
+.avatar svg{width:16px;height:16px;display:block}
+.row .avatar{color:var(--c,#9BB0C4)}
+.file-input{display:none}
+.srcrow{display:grid;grid-template-columns:34px minmax(0,1fr) auto auto;gap:7px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line2)}
+.srcrow:last-of-type{border-bottom:0}
+.srcrow .sico{width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.05);color:var(--c,var(--mint))}
+.srcrow .sico svg{width:17px;height:17px}
+.srcrow input{border:1px solid #1E2733;background:#0F151D;border-radius:9px;width:100%;padding:8px 9px;font-family:inherit;font-size:13.5px;color:var(--ink);min-width:0}
+.srcrow input:focus{outline:1px solid rgba(61,220,151,.4);border-color:rgba(61,220,151,.4)}
+.srcrow .tag{font-size:9.5px;font-weight:800;color:#7E90A4;background:rgba(255,255,255,.05);border-radius:99px;padding:2px 8px}
+
+/* commitments rows */
+.crow-top .mid{flex:1;min-width:0}
+.crow-top .t{font-size:12.5px;font-weight:800;display:block;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crow-top .s{font-size:10px;color:#6E8095;display:block;margin-top:1px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crow-top .row-amount{flex:0 0 auto}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div id="view" class="view"></div>
+</div>
+
+<nav class="nav" id="nav" hidden>
+  <a href="#/home" class="nav-item" data-nav="home">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.7 12 3.5l9 7.2V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+    <span>الرئيسية</span>
+  </a>
+  <a href="#/month" class="nav-item" data-nav="month">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11"/><path d="M10 20V5"/><path d="M16 20v-6"/><path d="M22 20H2"/></svg>
+    <span>الشهر</span>
+  </a>
+  <a href="#/add" class="nav-add" aria-label="إضافة مصروف">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+  </a>
+  <a href="#/commitments" class="nav-item" data-nav="commitments">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12"/><path d="M8 12h12"/><path d="M8 18h12"/><circle cx="4" cy="6" r="1.2" fill="currentColor"/><circle cx="4" cy="12" r="1.2" fill="currentColor"/><circle cx="4" cy="18" r="1.2" fill="currentColor"/></svg>
+    <span>الالتزامات</span>
+  </a>
+  <a href="#/settings" class="nav-item" data-nav="settings">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 9 19.4a1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 9a1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 9 4.6h.1A1.6 1.6 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>
+    <span>الإعدادات</span>
+  </a>
+</nav>
+
+<div class="toast" id="toast" hidden></div>
+
+<script>
+/* فلوسي 2 — standalone. All data in IndexedDB on this device. */
+'use strict';
+
+const DB_NAME = 'floosi';
+const DB_VER = 1;
+const MONTHS_AR = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const DAYS_AR = ['الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت','الأحد'];
+const PALETTE = ['#3DDC97','#F2C14E','#A98BFF','#6FB3F2','#F58BA6','#7BE0C4','#F0A868','#9BD26B'];
+const DEFAULT_CATEGORIES = [
+  ['تحويلات','transfer'], ['دروس سليم','book'], ['مواصلات','car'], ['بنزين','fuel'],
+  ['مشتريات','bag'], ['أكل','food'], ['فواتير','file'], ['أخرى','box'],
+];
+
+/* المصادر: حساب واحد + أي عدد من الكروت/المحافظ */
+const DEFAULT_SOURCES = [
+  { id: 'acc',   name: 'حسابي',        kind: 'account' },
+  { id: 'card1', name: 'فيزا القاهرة', kind: 'card', type: 'card' },
+  { id: 'card2', name: 'فيزا مصر',     kind: 'card', type: 'card' },
+  { id: 'card3', name: 'ڤاليو',         kind: 'card', type: 'wallet' },
+];
+const SOURCES_KEY = 'sources';
+const SETTLE_KEY = 'settlements';
+
+/* ---------------------------------------------------------------- icons */
+const ICONS = {
+  wallet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H17a2 2 0 0 1 2 2v1"/><rect x="3" y="7.5" width="18" height="12" rx="2.6"/><path d="M16.2 13.5h2.4"/></svg>',
+  card: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="2.6"/><path d="M2.5 10h19"/><path d="M6.5 15h4"/></svg>',
+  tag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h7l9 9-6.5 6.5-9-9z"/><circle cx="8.6" cy="8.6" r="1.4"/></svg>',
+  lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2.6"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg>',
+  x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></svg>',
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
+  next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  del: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6H9.5L4 12l5.5 6H20z"/><path d="M17 9.5l-4 5M13 9.5l4 5"/></svg>',
+  receipt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 3.5h13v17l-3-1.8-3.5 1.8-3.5-1.8-3 1.8z"/><path d="M9 8.5h6M9 12h6"/></svg>',
+  bank: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.5L12 4l8.5 5.5"/><path d="M5.5 10v9M18.5 10v9M9.5 10v9M14.5 10v9M3 20h18"/></svg>',
+  transfer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5h13l-3.2-3.2"/><path d="M20.5 15.5h-13l3.2 3.2"/></svg>',
+  book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h5.5A2.5 2.5 0 0 1 12 7v13a2 2 0 0 0-2-1.8H4z"/><path d="M20 4.5h-5.5A2.5 2.5 0 0 0 12 7v13a2 2 0 0 1 2-1.8h6z"/></svg>',
+  car: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 16.2v-3.4l1.8-4.1a2 2 0 0 1 1.9-1.3h7.4a2 2 0 0 1 1.9 1.3l1.8 4.1v3.4"/><path d="M4.6 12.8h14.8"/><circle cx="7.6" cy="16.4" r="1.6"/><circle cx="16.4" cy="16.4" r="1.6"/></svg>',
+  fuel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20.5V5.5a2 2 0 0 1 2-2h4.5a2 2 0 0 1 2 2v15"/><path d="M3.5 20.5h11"/><path d="M13.5 9.5h2.2a2 2 0 0 1 2 2v4.6a1.7 1.7 0 0 0 3.4 0V9.6L18.6 7"/></svg>',
+  bag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 7.6h13.6l-1.1 12.9H6.3z"/><path d="M9 7.6V6a3 3 0 0 1 6 0v1.6"/></svg>',
+  food: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.5v6.2a2 2 0 0 0 4 0V3.5"/><path d="M8.5 9.7v10.8"/><path d="M16.5 20.5v-6.6a3.4 3.4 0 0 1 0-6.8v13.4"/></svg>',
+  file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4"/><path d="M9 12.5h6M9 16h4"/></svg>',
+  box: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.4 20 7.6v8.8L12 20.6 4 16.4V7.6z"/><path d="M4 7.6l8 4.2 8-4.2"/><path d="M12 11.8v8.8"/></svg>',
+  pencil: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10-10-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
+};
+const ic = (name, cls = '') => '<span class="oic ' + cls + '">' + (ICONS[name] || '') + '</span>';
+
+/* ---------------------------------------------------------------- utils */
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, (c) =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function fmt(p) {
+  p = Math.round(Number(p) || 0);
+  const neg = p < 0;
+  p = Math.abs(p);
+  const whole = Math.floor(p / 100);
+  const cents = p % 100;
+  let out = whole.toLocaleString('en-US');
+  if (cents) out += '.' + String(cents).padStart(2, '0');
+  return (neg ? '-' : '') + out;
+}
+
+function parseMoney(raw) {
+  if (raw == null) return null;
+  let s = String(raw).trim();
+  if (!s) return null;
+  s = s.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+    .replace(/[٫,٬\s]/g, '.');
+  s = s.replace(/\.(?=.*\.)/g, '');
+  if (!/^-?\d*(\.\d{0,2})?$/.test(s) || s === '.' || s === '-') return null;
+  const v = Number(s);
+  if (!isFinite(v)) return null;
+  return Math.round(v * 100);
+}
+
+const pad = (n) => String(n).padStart(2, '0');
+const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const nowISO = () => { const d = new Date(); return `${todayISO()}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
+const monthKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+
+function monthAdd(mkey, delta) {
+  const [y, m] = mkey.split('-').map(Number);
+  const idx = y * 12 + (m - 1) + delta;
+  return `${Math.floor(idx / 12)}-${pad((idx % 12) + 1)}`;
+}
+function monthsBetween(a, b) {
+  const [ya, ma] = a.split('-').map(Number);
+  const [yb, mb] = b.split('-').map(Number);
+  return (yb * 12 + mb) - (ya * 12 + ma);
+}
+function monthLabel(mkey, short) {
+  const [y, m] = mkey.split('-').map(Number);
+  return short ? MONTHS_AR[m - 1] : `${MONTHS_AR[m - 1]} ${y}`;
+}
+function dayLabel(dateStr) {
+  const d = new Date(dateStr + 'T12:00:00');
+  return `${DAYS_AR[(d.getDay() + 6) % 7]} ${d.getDate()} ${MONTHS_AR[d.getMonth()]}`;
+}
+function monthBounds(mkey) {
+  const [y, m] = mkey.split('-').map(Number);
+  return { first: `${mkey}-01`, last: `${mkey}-${pad(new Date(y, m, 0).getDate())}` };
+}
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.hidden = false;
+  t.classList.remove('hide');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { t.classList.add('hide'); setTimeout(() => { t.hidden = true; }, 300); }, 2400);
+}
+
+/* ---------------------------------------------------------------- storage */
+const LS_KEY = 'floosi-data-v1';
+let _db = null;
+let backend = 'idb';          // idb | ls | mem
+let lsData = null;
+
+const emptyData = () => ({ kv: [], categories: [], expenses: [], commitments: [], payments: [], balances: [], seq: {} });
+
+function useLocalStorage(reason) {
+  lsData = emptyData();
+  backend = 'ls';
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        for (const k of ['kv', 'categories', 'expenses', 'commitments', 'payments', 'balances']) {
+          if (Array.isArray(parsed[k])) lsData[k] = parsed[k];
+        }
+        if (parsed.seq && typeof parsed.seq === 'object') lsData.seq = parsed.seq;
+      }
+    }
+    localStorage.setItem(LS_KEY + '-probe', '1');
+    localStorage.removeItem(LS_KEY + '-probe');
+  } catch (e) {
+    backend = 'mem';
+    lsData = emptyData();
+  }
+  console.warn('floosi storage backend:', backend, reason || '');
+}
+
+function lsSave() {
+  if (backend !== 'ls') return;
+  try { localStorage.setItem(LS_KEY, JSON.stringify(lsData)); }
+  catch (e) { backend = 'mem'; console.warn('floosi: localStorage write failed, falling back to memory', e); }
+}
+
+function lsKeyField(store) { return store === 'kv' ? 'k' : 'id'; }
+
+function lsNextId(store) {
+  lsData.seq = lsData.seq || {};
+  lsData.seq[store] = (lsData.seq[store] || 0) + 1;
+  return lsData.seq[store];
+}
+
+function openDB() {
+  return new Promise((resolve) => {
+    let done = false;
+    const fallback = (why) => {
+      if (done) return;
+      done = true;
+      useLocalStorage(why);
+      resolve(null);
+    };
+    let req;
+    try {
+      if (!window.indexedDB) return fallback('no indexedDB');
+      req = indexedDB.open(DB_NAME, DB_VER);
+    } catch (e) {
+      return fallback(e && e.message);
+    }
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv', { keyPath: 'k' });
+      if (!db.objectStoreNames.contains('categories')) db.createObjectStore('categories', { keyPath: 'id', autoIncrement: true });
+      if (!db.objectStoreNames.contains('expenses')) {
+        const s = db.createObjectStore('expenses', { keyPath: 'id', autoIncrement: true });
+        s.createIndex('spentAt', 'spentAt');
+      }
+      if (!db.objectStoreNames.contains('commitments')) db.createObjectStore('commitments', { keyPath: 'id', autoIncrement: true });
+      if (!db.objectStoreNames.contains('payments')) {
+        const s = db.createObjectStore('payments', { keyPath: 'id', autoIncrement: true });
+        s.createIndex('month', 'month');
+        s.createIndex('commitmentId', 'commitmentId');
+      }
+      if (!db.objectStoreNames.contains('balances')) db.createObjectStore('balances', { keyPath: 'id', autoIncrement: true });
+    };
+    req.onsuccess = () => {
+      if (done) { try { req.result.close(); } catch (e) {} return; }
+      done = true;
+      _db = req.result;
+      backend = 'idb';
+      resolve(_db);
+    };
+    req.onerror = () => fallback(req.error && req.error.name);
+    req.onblocked = () => fallback('blocked');
+    setTimeout(() => fallback('timeout'), 4000);
+  });
+}
+
+function tx(store, mode = 'readonly') {
+  return _db.transaction(store, mode).objectStore(store);
+}
+function reqP(r) {
+  return new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+}
+
+async function dbAll(store) {
+  if (backend === 'idb' && _db) return reqP(tx(store).getAll());
+  return JSON.parse(JSON.stringify(lsData[store] || []));
+}
+
+async function dbGet(store, key) {
+  if (backend === 'idb' && _db) return reqP(tx(store).get(key));
+  const f = lsKeyField(store);
+  return (lsData[store] || []).find((row) => row[f] === key) || undefined;
+}
+
+async function dbPut(store, val) {
+  if (backend === 'idb' && _db) return reqP(tx(store, 'readwrite').put(val));
+  const f = lsKeyField(store);
+  const list = lsData[store] || (lsData[store] = []);
+  const copy = JSON.parse(JSON.stringify(val));
+  if (copy[f] == null) copy[f] = lsNextId(store);
+  else if (typeof copy[f] === 'number' && copy[f] > (lsData.seq[store] || 0)) lsData.seq[store] = copy[f];
+  const i = list.findIndex((row) => row[f] === copy[f]);
+  if (i >= 0) list[i] = copy; else list.push(copy);
+  lsSave();
+  return copy[f];
+}
+
+async function dbDel(store, key) {
+  if (backend === 'idb' && _db) return reqP(tx(store, 'readwrite').delete(key));
+  const f = lsKeyField(store);
+  lsData[store] = (lsData[store] || []).filter((row) => row[f] !== key);
+  lsSave();
+}
+
+async function dbClear(store) {
+  if (backend === 'idb' && _db) return reqP(tx(store, 'readwrite').clear());
+  lsData[store] = [];
+  lsData.seq[store] = 0;
+  lsSave();
+}
+
+async function kvGet(k, def = null) {
+  const row = await dbGet('kv', k);
+  return row ? row.v : def;
+}
+async function kvSet(k, v) { await dbPut('kv', { k, v }); }
+
+async function ensureSeed() {
+  const cats = await dbAll('categories');
+  if (!cats.length) {
+    for (let i = 0; i < DEFAULT_CATEGORIES.length; i++) {
+      const [name, icon] = DEFAULT_CATEGORIES[i];
+      await dbPut('categories', { name, icon, color: PALETTE[i % PALETTE.length], sort: i, archived: 0 });
+    }
+  }
+  await loadSources();
+}
+
+/* ---------------------------------------------------------------- pin */
+async function pbkdf2(pin, saltHex) {
+  const enc = new TextEncoder();
+  const salt = Uint8Array.from(saltHex.match(/.{1,2}/g).map((h) => parseInt(h, 16)));
+  const key = await crypto.subtle.importKey('raw', enc.encode(pin), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 120000, hash: 'SHA-256' }, key, 256);
+  return Array.from(new Uint8Array(bits)).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+function randHex(n = 16) {
+  const a = new Uint8Array(n);
+  crypto.getRandomValues(a);
+  return Array.from(a).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+async function pinIsSet() { return !!(await kvGet('pinHash')); }
+async function setPin(pin) {
+  const salt = randHex(16);
+  const hash = await pbkdf2(pin, salt);
+  await kvSet('pinSalt', salt);
+  await kvSet('pinHash', hash);
+}
+async function checkPin(pin) {
+  const salt = await kvGet('pinSalt');
+  const hash = await kvGet('pinHash');
+  if (!salt || !hash) return false;
+  return (await pbkdf2(pin, salt)) === hash;
+}
+
+/* ---------------------------------------------------------------- state */
+const state = {
+  route: 'home',
+  month: monthKey(),
+  salary: 0,
+  payday: 28,
+  unlocked: false,
+  cats: [],
+  sources: [],
+  addSourceId: null,
+};
+
+async function loadSettings() {
+  state.salary = Number(await kvGet('salary', 0)) || 0;
+  state.payday = Number(await kvGet('payday', 28)) || 28;
+  state.cats = (await dbAll('categories')).filter((c) => !c.archived).sort((a, b) => (a.sort || 0) - (b.sort || 0) || a.id - b.id);
+  state.sources = await loadSources();
+}
+
+/* ---------------------------------------------------------------- sources */
+async function loadSources() {
+  let list = await kvGet(SOURCES_KEY, null);
+  if (!Array.isArray(list) || !list.length) {
+    list = DEFAULT_SOURCES.map((s) => Object.assign({}, s));
+    await kvSet(SOURCES_KEY, list);
+  }
+  // الحساب لازم يكون موجود دايماً
+  if (!list.some((s) => s.kind === 'account')) {
+    list.unshift({ id: 'acc', name: 'حسابي', kind: 'account' });
+    await kvSet(SOURCES_KEY, list);
+  }
+  return list;
+}
+
+async function saveSources(list) {
+  await kvSet(SOURCES_KEY, list);
+  state.sources = list;
+}
+
+function accountSource() {
+  return state.sources.find((s) => s.kind === 'account') || { id: 'acc', name: 'حسابي', kind: 'account' };
+}
+function cardSources() {
+  return state.sources.filter((s) => s.kind !== 'account');
+}
+function sourceById(id) {
+  return state.sources.find((s) => s.id === id) || null;
+}
+function sourceName(id) {
+  const s = sourceById(id);
+  return s ? s.name : accountSource().name;
+}
+function sourceOf(expense) {
+  // أي حركة قديمة أو مصدر مش موجود بترجع للحساب
+  return sourceById(expense && expense.sourceId) || accountSource();
+}
+function sourceIcon(s) {
+  if (!s || s.kind === 'account') return { icon: 'wallet', cls: 'c-acc' };
+  return s.type === 'wallet' ? { icon: 'tag', cls: 'c-wallet' } : { icon: 'card', cls: 'c-card' };
+}
+function sourceLabel(s) {
+  if (!s || s.kind === 'account') return 'حسابي';
+  return s.type === 'wallet' ? 'محفظة' : 'كرت';
+}
+
+/* أيقونة التصنيف: بالاسم عشان البيانات القديمة تفضل شغالة */
+const CAT_ICON_BY_NAME = {
+  'تحويلات': 'transfer', 'دروس سليم': 'book', 'مواصلات': 'car', 'بنزين': 'fuel',
+  'مشتريات': 'bag', 'أكل': 'food', 'فواتير': 'file', 'أخرى': 'box',
+};
+function catIconKey(cat) {
+  if (!cat) return 'box';
+  if (cat.icon && ICONS[cat.icon]) return cat.icon;
+  return CAT_ICON_BY_NAME[cat.name] || 'box';
+}
+function catSvg(cat) {
+  return ICONS[catIconKey(cat)] || ICONS.box;
+}
+
+/* ---------------------------------------------------------------- settlements */
+async function loadSettlements() {
+  const list = await kvGet(SETTLE_KEY, []);
+  return Array.isArray(list) ? list : [];
+}
+async function saveSettlements(list) { await kvSet(SETTLE_KEY, list); }
+
+function settledFor(list, sourceId, mkey) {
+  return list.filter((s) => s.sourceId === sourceId && s.month === mkey).reduce((a, s) => a + s.amount, 0);
+}
+
+/* ---------------------------------------------------------------- queries */
+async function expensesInMonth(mkey) {
+  const { first, last } = monthBounds(mkey);
+  const all = await dbAll('expenses');
+  return all
+    .filter((e) => { const d = e.spentAt.slice(0, 10); return d >= first && d <= last; })
+    .sort((a, b) => (a.spentAt < b.spentAt ? 1 : a.spentAt > b.spentAt ? -1 : b.id - a.id));
+}
+
+async function spentUpto(mkey, day) {
+  const { first, last } = monthBounds(mkey);
+  const cut = `${mkey}-${pad(Math.min(day, Number(last.slice(8, 10))))}`;
+  const all = await dbAll('expenses');
+  return all.filter((e) => { const d = e.spentAt.slice(0, 10); return d >= first && d <= cut; })
+    .reduce((s, e) => s + e.amount, 0);
+}
+
+/* فلوس كل مصدر في شهر معيّن */
+function spendBySource(rows) {
+  const map = {};
+  rows.forEach((e) => {
+    const sid = sourceOf(e).id;
+    map[sid] = (map[sid] || 0) + e.amount;
+  });
+  return map;
+}
+
+/* حالة كروت شهر معيّن: المصروف + اللي اتسدد + المتبقي */
+async function cardsForMonth(mkey) {
+  const rows = await expensesInMonth(mkey);
+  const by = spendBySource(rows);
+  const settled = await loadSettlements();
+  return cardSources().map((s) => {
+    const total = by[s.id] || 0;
+    const paid = settledFor(settled, s.id, mkey);
+    return { source: s, total, paid, left: Math.max(0, total - paid), settled: total > 0 && paid >= total };
+  });
+}
+
+async function commitmentsFor(mkey) {
+  const rows = (await dbAll('commitments')).filter((c) => c.active !== 0);
+  const payments = await dbAll('payments');
+  const paid = {};
+  payments.filter((p) => p.month === mkey).forEach((p) => { paid[p.commitmentId] = p; });
+  const out = [];
+  for (const r of rows) {
+    let remaining = null, endMonth = null, paidMonths = null;
+    if (r.kind === 'instalment') {
+      const start = r.startMonth || mkey;
+      const total = Number(r.monthsTotal) || 0;
+      const idx = monthsBetween(start, mkey);
+      if (idx < 0 || idx >= total) continue;
+      remaining = total - idx;
+      paidMonths = total - remaining;
+      endMonth = monthAdd(start, total - 1);
+    }
+    const p = paid[r.id];
+    out.push({
+      id: r.id, name: r.name, amount: r.amount, kind: r.kind, note: r.note || '',
+      remainingMonths: remaining, totalMonths: r.monthsTotal, paidMonths,
+      endMonth, endLabel: endMonth ? monthLabel(endMonth) : null,
+      paid: !!p, paidAmount: p ? p.amount : 0,
+    });
+  }
+  out.sort((a, b) => (a.kind === 'instalment' ? 0 : 1) - (b.kind === 'instalment' ? 0 : 1) ||
+    (a.remainingMonths == null ? 999 : a.remainingMonths) - (b.remainingMonths == null ? 999 : b.remainingMonths));
+  return out;
+}
+
+async function allCommitments(mkey) {
+  const rows = (await dbAll('commitments')).filter((c) => c.active !== 0);
+  const payments = await dbAll('payments');
+  const paid = {};
+  payments.filter((p) => p.month === mkey).forEach((p) => { paid[p.commitmentId] = p; });
+  const running = [], finished = [];
+  for (const r of rows) {
+    let remaining = null, endMonth = null, paidMonths = 0;
+    if (r.kind === 'instalment') {
+      const start = r.startMonth || mkey;
+      const total = Number(r.monthsTotal) || 0;
+      const idx = monthsBetween(start, mkey);
+      remaining = total - idx;
+      paidMonths = Math.max(0, Math.min(total, idx));
+      endMonth = monthAdd(start, total - 1);
+    }
+    const item = {
+      id: r.id, name: r.name, amount: r.amount, kind: r.kind, note: r.note || '',
+      remainingMonths: remaining, totalMonths: r.monthsTotal, paidMonths, endMonth,
+      endLabel: endMonth ? monthLabel(endMonth) : null,
+      paid: !!paid[r.id], finished: remaining !== null && remaining <= 0,
+    };
+    (item.finished ? finished : running).push(item);
+  }
+  running.sort((a, b) => (a.kind === 'instalment' ? 0 : 1) - (b.kind === 'instalment' ? 0 : 1) ||
+    (a.remainingMonths == null ? 999 : a.remainingMonths) - (b.remainingMonths == null ? 999 : b.remainingMonths));
+  finished.sort((a, b) => (a.endMonth || '').localeCompare(b.endMonth || ''));
+  return { running, finished };
+}
+
+async function summary(mkey) {
+  const rows = await expensesInMonth(mkey);
+  const spent = rows.reduce((s, e) => s + e.amount, 0);
+  const commits = await commitmentsFor(mkey);
+  const committedTotal = commits.reduce((s, c) => s + c.amount, 0);
+  const committedPaid = commits.reduce((s, c) => s + c.paidAmount, 0);
+  const instalmentsTotal = commits.filter((c) => c.kind === 'instalment').reduce((s, c) => s + c.amount, 0);
+  const fixedTotal = committedTotal - instalmentsTotal;
+  return {
+    rows, spent, commits, committedTotal, committedPaid,
+    committedLeft: committedTotal - committedPaid,
+    instalmentsTotal, fixedTotal,
+    left: state.salary - committedTotal - spent,
+    used: spent + committedPaid,
+  };
+}
+
+async function latestBalance() {
+  const rows = await dbAll('balances');
+  rows.sort((a, b) => (a.asOf < b.asOf ? 1 : a.asOf > b.asOf ? -1 : b.id - a.id));
+  return rows[0] || null;
+}
+
+/* تعديل رصيد الحساب بحركة (سداد أو تراجع) */
+async function balanceDelta(delta, note) {
+  const cur = await latestBalance();
+  const base = cur ? Number(cur.amount) || 0 : 0;
+  await dbPut('balances', { amount: base + delta, note, asOf: nowISO() });
+}
+
+async function categoryBreakdown(mkey, uptoDay) {
+  const { first, last } = monthBounds(mkey);
+  const cut = uptoDay ? `${mkey}-${pad(Math.min(uptoDay, Number(last.slice(8, 10))))}` : last;
+  const all = await dbAll('expenses');
+  const map = {};
+  all.forEach((e) => {
+    const d = e.spentAt.slice(0, 10);
+    if (d < first || d > cut) return;
+    const key = e.categoryId || 0;
+    map[key] = map[key] || { cid: key, total: 0, n: 0 };
+    map[key].total += e.amount;
+    map[key].n += 1;
+  });
+  return map;
+}
+
+/* ---------------------------------------------------------------- router */
+const UNLOCK_MS = 12 * 60 * 60 * 1000;
+
+function isUnlocked() {
+  const until = Number(localStorage.getItem('unlockedUntil') || 0);
+  return until > Date.now();
+}
+function markUnlocked() {
+  localStorage.setItem('unlockedUntil', String(Date.now() + UNLOCK_MS));
+}
+function lockNow() {
+  localStorage.removeItem('unlockedUntil');
+}
+
+function setNav(route, show) {
+  const nav = $('#nav');
+  nav.hidden = !show;
+  $$('.nav-item').forEach((a) => a.classList.toggle('active', a.dataset.nav === route));
+  document.body.classList.toggle('auth', !show);
+}
+
+async function route() {
+  const hash = (location.hash || '#/home').replace(/^#\/?/, '');
+  const [name, query] = hash.split('?');
+  const view = name || 'home';
+  const params = new URLSearchParams(query || '');
+  window.scrollTo(0, 0);
+  $$('.sheet-backdrop').forEach((el) => el.remove());
+  await loadSettings();
+
+  const pinSet = await pinIsSet();
+  if (!pinSet) { setNav('setup', false); return renderSetup(); }
+  if (!isUnlocked()) { setNav('unlock', false); return renderUnlock(params.get('next') || '#/home'); }
+
+  setNav(view, true);
+  $('#nav').hidden = view === 'add';
+  if (view === 'add') return renderAdd();
+  if (view === 'month') { if (params.get('m')) state.month = params.get('m'); return renderMonth(); }
+  if (view === 'commitments') return renderCommitments();
+  if (view === 'bank') return renderBank();
+  if (view === 'settings') return renderSettings();
+  return renderHome();
+}
+
+function go(hash) {
+  if (location.hash === hash) route();
+  else location.hash = hash;
+}
+
+/* ---------------------------------------------------------------- setup */
+function renderSetup() {
+  $('#view').innerHTML = `
+  <div class="setup-wrap">
+    <div style="text-align:center;margin-bottom:6px">
+      <span class="logo-mark">${ICONS.wallet}</span>
+    </div>
+    <h1 class="auth-title" style="text-align:center">أهلاً كريم</h1>
+    <p class="auth-sub" style="text-align:center">خطوتين صغيرين وتبدأ</p>
+
+    <form class="form" id="setup-form">
+      <div class="errbox" id="setup-error" hidden></div>
+
+      <section class="card" style="margin-bottom:0">
+        <div class="card-head"><h2>١) الرقم السري</h2></div>
+        <div class="form">
+          <label class="field"><span>اختار رقم من ٤ لـ ٦ أرقام</span>
+            <input type="password" id="pin" inputmode="numeric" maxlength="6" autocomplete="new-password" required></label>
+          <label class="field"><span>أكد الرقم</span>
+            <input type="password" id="pin2" inputmode="numeric" maxlength="6" autocomplete="new-password" required></label>
+        </div>
+        <p class="fine">الرقم ده هو اللي هيفتح التطبيق على موبايلك.</p>
+      </section>
+
+      <section class="card" style="margin-bottom:0">
+        <div class="card-head"><h2>٢) المرتب</h2></div>
+        <div class="form">
+          <label class="field"><span>المرتب الشهري (ج.م)</span>
+            <input type="text" id="salary" inputmode="decimal" placeholder="12000" required></label>
+          <label class="field"><span>بتقبض يوم كام في الشهر؟</span>
+            <input type="number" id="payday" min="1" max="31" value="28" required></label>
+        </div>
+      </section>
+
+      <section class="card" style="margin-bottom:0">
+        <div class="card-head"><h2>٣) رصيد الحساب (اختياري)</h2></div>
+        <label class="field"><span>الرصيد اللي في حسابك دلوقتي</span>
+          <input type="text" id="bank" inputmode="decimal" placeholder="5120"></label>
+        <p class="fine">الكروت بتتسدد من الرصيد ده، عشان كده مهم تسجله.</p>
+      </section>
+
+      <button type="submit" class="save">يلا نبدأ</button>
+    </form>
+  </div>`;
+
+  $('#setup-form').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const err = $('#setup-error');
+    err.hidden = true;
+    const pin = $('#pin').value.trim(), pin2 = $('#pin2').value.trim();
+    const salary = parseMoney($('#salary').value);
+    const payday = Number($('#payday').value);
+    const bank = parseMoney($('#bank').value);
+    const fail = (m) => { err.textContent = m; err.hidden = false; window.scrollTo(0, 0); };
+    if (!/^\d{4,6}$/.test(pin)) return fail('الرقم السري لازم يكون من ٤ لـ ٦ أرقام');
+    if (pin !== pin2) return fail('الرقمين مش زي بعض');
+    if (!salary || salary <= 0) return fail('اكتب المرتب الشهري');
+    if (!(payday >= 1 && payday <= 31)) return fail('يوم القبض لازم يكون من ١ لـ ٣١');
+    await setPin(pin);
+    await kvSet('salary', salary);
+    await kvSet('payday', payday);
+    if (bank != null) await dbPut('balances', { amount: bank, note: 'الرصيد الافتتاحي', asOf: nowISO() });
+    await loadSources();
+    markUnlocked();
+    state.unlocked = true;
+    toast('تمام، فلوسي جاهز');
+    go('#/home');
+  });
+}
+
+/* ---------------------------------------------------------------- unlock */
+function renderUnlock(next) {
+  $('#view').innerHTML = `
+  <div class="auth-wrap">
+    <span class="logo-mark">${ICONS.lock}</span>
+    <h1 class="auth-title">فلوسي</h1>
+    <p class="auth-sub">اكتب الرقم السري</p>
+    <div class="errbox" id="unlock-error" hidden>الرقم غلط، جرب تاني</div>
+    <div class="dots" id="dots">${[1,2,3,4,5,6].map(() => '<i></i>').join('')}</div>
+    <div class="pinpad" id="pinpad">
+      ${[1,2,3,4,5,6,7,8,9].map((n) => `<button type="button" data-k="${n}">${n}</button>`).join('')}
+      <button type="button" data-k="clear">C</button>
+      <button type="button" data-k="0">0</button>
+      <button type="button" data-k="del" style="display:flex;align-items:center;justify-content:center">${ICONS.del}</button>
+    </div>
+    <button class="save" id="go" disabled>دخول</button>
+  </div>`;
+
+  let pin = '';
+  const dots = $$('#dots i');
+  const goBtn = $('#go');
+  const paint = () => {
+    dots.forEach((d, i) => d.classList.toggle('on', i < pin.length));
+    goBtn.disabled = pin.length < 4;
+  };
+  const submit = async () => {
+    if (pin.length < 4) return;
+    if (await checkPin(pin)) {
+      markUnlocked();
+      state.unlocked = true;
+      go(next && next.startsWith('#/') ? next : '#/home');
+    } else {
+      $('#unlock-error').hidden = false;
+      pin = '';
+      paint();
+    }
+  };
+  $('#pinpad').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button');
+    if (!b) return;
+    const k = b.dataset.k;
+    if (k === 'del') pin = pin.slice(0, -1);
+    else if (k === 'clear') pin = '';
+    else if (pin.length < 6) pin += k;
+    paint();
+    if (pin.length === 6) submit();
+  });
+  goBtn.addEventListener('click', submit);
+  paint();
+}
+
+/* ---------------------------------------------------------------- settle */
+async function settleCard(sourceId, mkey) {
+  const cards = await cardsForMonth(mkey);
+  const card = cards.find((c) => c.source.id === sourceId);
+  if (!card || !card.total) return;
+  const list = await loadSettlements();
+
+  if (card.settled) {
+    if (!confirm(`ترجع سداد ${card.source.name} لشهر ${monthLabel(mkey, true)}؟ المبلغ هيرجع لرصيد حسابك.`)) return;
+    const mine = list.filter((s) => s.sourceId === sourceId && s.month === mkey);
+    const amount = mine.reduce((a, s) => a + s.amount, 0);
+    await saveSettlements(list.filter((s) => !(s.sourceId === sourceId && s.month === mkey)));
+    await balanceDelta(amount, `تراجع عن سداد ${card.source.name} · ${monthLabel(mkey, true)}`);
+    toast('اتلغى السداد');
+    route();
+    return;
+  }
+
+  const bank = await latestBalance();
+  if (!bank) {
+    toast('سجّل رصيد حسابك الأول عشان السداد يتخصم منه');
+    go('#/bank');
+    return;
+  }
+  const amount = card.left;
+  if (!confirm(`هتسدد ${fmt(amount)} ج.م لـ ${card.source.name} (مصاريف ${monthLabel(mkey, true)})؟\nهيتخصم من رصيد حسابك ويتسجل سداد مش مصروف.`)) return;
+
+  await balanceDelta(-amount, `سداد ${card.source.name} · ${monthLabel(mkey, true)}`);
+  list.push({
+    id: 'st' + Date.now() + Math.random().toString(16).slice(2, 6),
+    sourceId, month: mkey, amount, at: nowISO(),
+  });
+  await saveSettlements(list);
+  toast(`تم سداد ${fmt(amount)} ج.م`);
+  route();
+}
+
+/* ---------------------------------------------------------------- home */
+async function renderHome() {
+  const mkey = monthKey();
+  const nextM = monthAdd(mkey, 1);
+  const prev = monthAdd(mkey, -1);
+  const s = await summary(mkey);
+  const today = new Date();
+  const prevSpent = await spentUpto(prev, today.getDate());
+  const bank = await latestBalance();
+  const cards = await cardsForMonth(mkey);
+  const prevCards = await cardsForMonth(prev);
+  const dueNow = prevCards.filter((c) => c.left > 0);
+  const cardTotal = cards.reduce((a, c) => a + c.total, 0);
+  const cardLeft = cards.reduce((a, c) => a + c.left, 0);
+  const accSpend = s.rows.filter((e) => sourceOf(e).kind === 'account').reduce((a, e) => a + e.amount, 0);
+  const daysLeft = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate() - today.getDate();
+  const perDay = daysLeft > 0 && s.left > 0 ? Math.floor(s.left / daysLeft / 100) * 100 : 0;
+  const pct = state.salary > 0 ? Math.max(0, Math.min(100, Math.round((s.used * 100) / state.salary))) : 0;
+  const recent = s.rows.slice(0, 5);
+  const unpaid = s.commits.filter((c) => !c.paid && c.kind !== 'instalment');
+  const instalments = s.commits.filter((c) => c.kind === 'instalment');
+
+  const delta = prevSpent
+    ? (s.spent > prevSpent
+      ? `↑ ${fmt(s.spent - prevSpent)} عن نفس الفترة من الشهر اللي فات`
+      : `↓ ${fmt(prevSpent - s.spent)} عن نفس الفترة من الشهر اللي فات`)
+    : 'مفيش مقارنة للشهر اللي فات';
+
+  $('#view').innerHTML = `
+  <header class="bar">
+    <div class="brand"><span class="dotmark"></span><span class="bname">فلوسي</span></div>
+    <button class="iconbtn plain spacer" data-act="lock" aria-label="اقفل">${ICONS.lock}</button>
+  </header>
+
+  <section class="hero">
+    <div class="hlabel">فاضل لك · ${monthLabel(mkey)}</div>
+    <div class="hamt"><span class="num">${fmt(s.left)}</span><span class="cur">ج.م</span></div>
+    <div class="hsub">${s.left >= 0 ? 'بعد الالتزامات والمصروف اليومي' : `صرفت أكتر من المرتب بـ ${fmt(-s.left)} ج.م`}</div>
+    <div class="track ${s.left < 0 ? 'over' : ''}"><i style="width:${pct}%"></i></div>
+    <div class="hfoot"><span>اتصرف <b>${fmt(s.used)}</b> من <b>${fmt(state.salary)}</b></span><span><b>${pct}%</b></span></div>
+  </section>
+
+  ${backend === 'mem' ? `<div class="hintbox warn">تحذير: المتصفح مش بيحفظ البيانات لهذا الملف. نزّل نسخة احتياطية من الإعدادات قبل ما تقفل الصفحة.</div>` : ''}
+
+  <div class="stats">
+    <div class="stat"><span class="lb">صرفت الشهر ده</span><span class="vl">${fmt(s.spent)}</span><span class="ft">${delta}</span></div>
+    <div class="stat"><span class="lb">التزامات لسه</span><span class="vl">${fmt(s.committedLeft)}</span><span class="ft">من إجمالي ${fmt(s.committedTotal)}</span></div>
+    <div class="stat"><span class="lb">رصيد الحساب</span><span class="vl">${bank ? fmt(bank.amount) : '—'}</span><span class="ft">${bank ? `${bank.asOf.slice(8, 10)}/${bank.asOf.slice(5, 7)} · ${bank.asOf.slice(11, 16)}` : 'اضغط لتسجيل الرصيد'}</span></div>
+    <div class="stat"><span class="lb">المرتب</span><span class="vl">${fmt(state.salary)}</span><span class="ft">بينزل يوم ${state.payday}</span></div>
+  </div>
+
+  <div class="sechead"><h3>فلوسك فين</h3><span>${monthLabel(mkey)}</span></div>
+  <div class="money">
+    <div class="mrow c-acc">
+      ${ic('wallet')}
+      <span class="mid"><span class="t">${esc(accountSource().name)}</span><span class="s">صرفت منه ${fmt(accSpend)} الشهر ده</span></span>
+      <span class="amt">${bank ? fmt(bank.amount) : '—'}</span>
+    </div>
+    ${cards.map((c) => {
+      const si = sourceIcon(c.source);
+      return `
+    <div class="mrow ${si.cls}">
+      ${ic(si.icon)}
+      <span class="mid"><span class="t">${esc(c.source.name)}</span><span class="s">${c.total ? `مصاريف ${monthLabel(mkey, true)}${c.paid ? ' · اتسدد' : ''}` : 'مفيش مصاريف الشهر ده'}</span></span>
+      <span class="amt">${fmt(c.total)}</span>
+      ${c.total ? `<button class="pay ${c.settled ? 'done' : ''}" data-act="settle" data-id="${c.source.id}" data-m="${mkey}">${c.settled ? 'اتسدد ✓' : 'سدّد'}</button>` : ''}
+    </div>`;
+    }).join('')}
+    <div class="mrow tot">
+      <span class="mid"><span class="t">هيخصم من الحساب أول ${monthLabel(nextM, true)}</span><span class="s">${cardLeft < cardTotal ? `من إجمالي ${fmt(cardTotal)} · الباقي اتسدد` : 'بيتسجل سداد مش مصروف'}</span></span>
+      <span class="amt">${fmt(cardLeft)}</span>
+    </div>
+  </div>
+
+  ${dueNow.length ? `
+  <div class="sechead"><h3>مستحق من ${monthLabel(prev, true)}</h3><a href="#/month?m=${prev}">افتح الشهر</a></div>
+  <div class="money">
+    ${dueNow.map((c) => {
+      const si = sourceIcon(c.source);
+      return `
+    <div class="mrow ${si.cls}">
+      ${ic(si.icon)}
+      <span class="mid"><span class="t">${esc(c.source.name)}</span><span class="s">مصاريف ${monthLabel(prev, true)} · مستحق الآن</span></span>
+      <span class="amt">${fmt(c.left)}</span>
+      <button class="pay" data-act="settle" data-id="${c.source.id}" data-m="${prev}">سدّد</button>
+    </div>`;
+    }).join('')}
+    <div class="mrow tot">
+      <span class="mid"><span class="t">إجمالي المستحق دلوقتي</span><span class="s">هيتخصم من رصيد الحساب</span></span>
+      <span class="amt">${fmt(dueNow.reduce((a, c) => a + c.left, 0))}</span>
+    </div>
+  </div>` : ''}
+
+  ${unpaid.length ? `
+  <div class="sechead"><h3>التزامات لسه</h3><a href="#/commitments">إدارة</a></div>
+  <div class="list">
+    ${unpaid.slice(0, 4).map((c) => `
+    <div class="row">
+      ${ic('receipt', 'c-card')}
+      <span class="mid"><span class="t">${esc(c.name)}</span><span class="s">${c.remainingMonths ? `فاضل ${c.remainingMonths} شهر · بيخلص ${c.endLabel}` : 'كل شهر'}</span></span>
+      <span class="amt">${fmt(c.amount)}</span>
+      <button class="mini-btn gold" data-act="pay" data-id="${c.id}" data-m="${mkey}">دفعت</button>
+    </div>`).join('')}
+  </div>` : ''}
+
+  ${instalments.length ? `
+  <div class="sechead"><h3>الأقساط</h3><a href="#/commitments">إدارة</a></div>
+  <div class="list">
+    ${instalments.map((c) => `
+    <div class="crow">
+      <div class="crow-top">
+        ${ic('receipt', 'c-wallet')}
+        <span class="mid"><span class="t">${esc(c.name)}</span><span class="s">فاضل ${c.remainingMonths} من ${c.totalMonths} شهر</span></span>
+        <span class="row-amount">${fmt(c.amount)}</span>
+        <button class="mini-btn ${c.paid ? '' : 'gold'}" data-act="pay" data-id="${c.id}" data-m="${mkey}">${c.paid ? 'اتدفع ✓' : 'دفعت'}</button>
+      </div>
+      <div class="inst-foot">
+        <div class="inst-bar"><i style="width:${Math.round((c.paidMonths / Math.max(1, c.totalMonths)) * 100)}%"></i></div>
+        <span class="inst-end">بيخلص <b>${c.endLabel}</b></span>
+      </div>
+    </div>`).join('')}
+  </div>` : ''}
+
+  <div class="sechead"><h3>آخر الحركات</h3><a href="#/month">الكل</a></div>
+  <div class="list">
+    ${recent.length ? recent.map((e) => {
+      const cat = state.cats.find((c) => c.id === e.categoryId);
+      const src = sourceOf(e);
+      const si = sourceIcon(src);
+      return `
+    <div class="row ${si.cls}">
+      <span class="avatar">${catSvg(cat)}</span>
+      <span class="mid">
+        <span class="t">${esc(e.note || (cat ? cat.name : 'مصروف'))}</span>
+        <span class="s"><span class="chip-s">${esc(src.name)}</span>${e.spentAt.slice(11, 16)} · ${e.spentAt.slice(8, 10)}/${e.spentAt.slice(5, 7)}</span>
+      </span>
+      <span class="amt">-${fmt(e.amount)}</span>
+    </div>`;
+    }).join('') : '<div class="empty">لسه مفيش مصاريف متسجلة. اضغط + وابدأ.</div>'}
+  </div>`;
+
+  $('[data-act="lock"]').addEventListener('click', () => { lockNow(); go('#/unlock'); });
+  $$('[data-act="pay"]').forEach((b) => b.addEventListener('click', async () => {
+    await togglePay(Number(b.dataset.id), b.dataset.m);
+    route();
+  }));
+  $$('[data-act="settle"]').forEach((b) => b.addEventListener('click', async () => {
+    await settleCard(b.dataset.id, b.dataset.m);
+  }));
+}
+
+/* ---------------------------------------------------------------- source picker */
+function openSourcePicker(onPick, title) {
+  const wrap = document.createElement('div');
+  wrap.className = 'sheet-backdrop';
+  wrap.innerHTML = `
+  <div class="sheet">
+    <h2>${esc(title || 'المصروف ده طالع منين؟')}</h2>
+    ${state.sources.map((s) => {
+      const si = sourceIcon(s);
+      return `<button class="pickrow ${s.id === state.addSourceId ? 'on' : ''}" data-id="${s.id}">
+        ${ic(si.icon, si.cls)}
+        <span class="mid"><b>${esc(s.name)}</b><i>${sourceLabel(s)}${s.kind === 'account' ? ' · خصم على طول' : ' · بيتسدد أول الشهر'}</i></span>
+        <span class="rd"></span>
+      </button>`;
+    }).join('')}
+  </div>`;
+  document.body.appendChild(wrap);
+  wrap.addEventListener('click', (ev) => { if (ev.target === wrap) wrap.remove(); });
+  $$('.pickrow', wrap).forEach((b) => b.addEventListener('click', () => {
+    wrap.remove();
+    onPick(b.dataset.id);
+  }));
+}
+
+/* ---------------------------------------------------------------- add */
+async function renderAdd() {
+  const cats = state.cats;
+  state.addSourceId = accountSource().id;
+  const nextM = monthAdd(monthKey(), 1);
+  const bank = await latestBalance();
+
+  $('#view').innerHTML = `
+  <header class="bar">
+    <button class="iconbtn plain" data-act="close" aria-label="إغلاق">${ICONS.x}</button>
+    <div class="bar-title">مصروف جديد</div>
+    <span style="width:38px"></span>
+  </header>
+
+  <div class="amtbox">
+    <span class="num" id="amount-view">0</span><span class="cur">ج.م</span>
+    <div class="dt">النهارده ${dayLabel(todayISO())}</div>
+  </div>
+
+  <div class="slabel">المصروف ده طالع منين؟<span>اضغط تغيّر</span></div>
+  <button class="srcsel" id="srcsel"></button>
+  <div class="hintbox" id="src-hint"></div>
+
+  <div class="slabel">التصنيف</div>
+  <div class="cats">
+    ${cats.map((c) => `
+    <button class="cat" data-id="${c.id}">
+      <span class="cat-emoji">${catSvg(c)}</span>
+      <span class="cat-name">${esc(c.name)}</span>
+    </button>`).join('')}
+  </div>
+
+  <input type="text" id="note-input" class="note-input" maxlength="200" placeholder="ملاحظة (اختياري)">
+
+  <div class="quick">
+    <button class="quick-btn" data-add="50">+50</button>
+    <button class="quick-btn" data-add="100">+100</button>
+    <button class="quick-btn" data-add="200">+200</button>
+    <button class="quick-btn" data-add="500">+500</button>
+  </div>
+
+  <div class="keypad" id="keypad">
+    ${[1,2,3,4,5,6,7,8,9].map((n) => `<button type="button" class="key" data-k="${n}">${n}</button>`).join('')}
+    <button type="button" class="key fn" data-k=".">.</button>
+    <button type="button" class="key" data-k="0">0</button>
+    <button type="button" class="key fn" data-k="del">${ICONS.del}</button>
+  </div>
+
+  <button class="save" id="save-btn" disabled>حفظ المصروف</button>`;
+
+  let value = '';
+  let catId = cats.length ? cats[0].id : null;
+  const viewEl = $('#amount-view');
+  const saveBtn = $('#save-btn');
+
+  const srcPaint = () => {
+    const src = sourceById(state.addSourceId) || accountSource();
+    const si = sourceIcon(src);
+    $('#srcsel').innerHTML = `
+      ${ic(si.icon, si.cls)}
+      <span class="tx"><b>${esc(src.name)}</b><i>${sourceLabel(src)}${src.kind === 'account' ? ' · بيتخصم على طول' : ' · هيتحسب على الكرت'}</i></span>
+      <span class="chev">${ICONS.chev}</span>`;
+    const amount = parseFloat(value || '0') || 0;
+    const hint = $('#src-hint');
+    if (src.kind === 'account') {
+      hint.textContent = bank
+        ? `هيتبقى في حسابك ${fmt(bank.amount - amount * 100)} ج.م بعد المصروف ده`
+        : 'المصروف ده هيتخصم من رصيد حسابك على طول';
+    } else {
+      hint.textContent = `هيتحسب على ${src.name} · هيتسدد أول ${monthLabel(nextM, true)}`;
+    }
+  };
+
+  const paint = () => {
+    const parts = value.split('.');
+    let out = Number(parts[0] || 0).toLocaleString('en-US');
+    if (parts.length > 1) out += '.' + parts[1].slice(0, 2);
+    viewEl.textContent = out;
+    saveBtn.disabled = !(parseFloat(value || '0') > 0);
+    srcPaint();
+  };
+
+  const push = (k) => {
+    if (k === 'del') value = value.slice(0, -1);
+    else if (k === '.') { if (!value.includes('.')) value = (value || '0') + '.'; }
+    else {
+      const parts = value.split('.');
+      if (parts.length > 1 && parts[1].length >= 2) return;
+      value = value === '0' ? k : value + k;
+      if (value.replace('.', '').length > 9) value = value.slice(0, -1);
+    }
+    paint();
+  };
+
+  $('#keypad').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button');
+    if (b && b.dataset.k) push(b.dataset.k);
+  });
+  $$('.quick-btn').forEach((b) => b.addEventListener('click', () => {
+    value = String(parseFloat(value || '0') + Number(b.dataset.add));
+    paint();
+  }));
+  $$('.cat').forEach((b) => b.addEventListener('click', () => {
+    $$('.cat').forEach((x) => x.classList.remove('on'));
+    b.classList.add('on');
+    catId = Number(b.dataset.id);
+  }));
+  $('#srcsel').addEventListener('click', () => {
+    openSourcePicker((id) => { state.addSourceId = id; srcPaint(); });
+  });
+  $('[data-act="close"]').addEventListener('click', () => go('#/home'));
+
+  saveBtn.addEventListener('click', async () => {
+    const amount = parseMoney(value);
+    if (!amount || amount <= 0) return;
+    await dbPut('expenses', {
+      amount, categoryId: catId, note: $('#note-input').value.trim().slice(0, 200),
+      spentAt: nowISO(), sourceId: state.addSourceId,
+    });
+    toast(`تم تسجيل ${fmt(amount)} ج.م`);
+    go('#/home');
+  });
+
+  if (cats.length) { const first = $('.cat'); if (first) first.classList.add('on'); }
+  paint();
+}
+
+/* ---------------------------------------------------------------- month */
+async function renderMonth() {
+  const mkey = state.month;
+  const nextM = monthAdd(mkey, 1);
+  const s = await summary(mkey);
+  const prev = monthAdd(mkey, -1);
+  const today = new Date();
+  const samePeriod = mkey === monthKey();
+  const prevMap = await categoryBreakdown(prev, samePeriod ? today.getDate() : null);
+  const curMap = await categoryBreakdown(mkey);
+  const prevSpent = Object.values(prevMap).reduce((a, b) => a + b.total, 0);
+  const cards = await cardsForMonth(mkey);
+  const cardTotal = cards.reduce((a, c) => a + c.total, 0);
+  const cardLeft = cards.reduce((a, c) => a + c.left, 0);
+  const accSpend = s.rows.filter((e) => sourceOf(e).kind === 'account').reduce((a, e) => a + e.amount, 0);
+
+  const rows = [];
+  Object.values(curMap).forEach((v) => rows.push({ cid: v.cid, total: v.total, prev: (prevMap[v.cid] || {}).total || 0 }));
+  Object.values(prevMap).forEach((v) => { if (!curMap[v.cid] && v.total) rows.push({ cid: v.cid, total: 0, prev: v.total }); });
+  rows.sort((a, b) => Math.max(b.total, b.prev) - Math.max(a.total, a.prev));
+  const maxv = Math.max(1, ...rows.map((r) => Math.max(r.total, r.prev)));
+
+  const groups = [];
+  s.rows.forEach((e) => {
+    const d = e.spentAt.slice(0, 10);
+    let g = groups[groups.length - 1];
+    if (!g || g.date !== d) { g = { date: d, label: dayLabel(d), total: 0, items: [] }; groups.push(g); }
+    g.total += e.amount;
+    g.items.push(e);
+  });
+
+  const nextDisabled = monthAdd(mkey, 1) > monthKey();
+
+  $('#view').innerHTML = `
+  <header class="bar"><div class="brand"><span class="dotmark"></span><span class="bname">الشهر</span></div></header>
+
+  <div class="monthnav">
+    <button class="mn-btn ${nextDisabled ? 'off' : ''}" data-nav-m="${monthAdd(mkey, 1)}">${ICONS.next}</button>
+    <span class="mn-label">${monthLabel(mkey)}</span>
+    <button class="mn-btn" data-nav-m="${monthAdd(mkey, -1)}">${ICONS.back}</button>
+  </div>
+
+  <section class="hero">
+    <div class="hlabel">مصروف ${monthLabel(mkey)}</div>
+    <div class="hamt"><span class="num">${fmt(s.spent)}</span><span class="cur">ج.م</span></div>
+    <div class="hsub">${prevSpent
+      ? `${samePeriod ? 'نفس الفترة من الشهر اللي فات' : 'الشهر اللي فات'} ${fmt(prevSpent)} — ${s.spent > prevSpent ? `زيادة ${fmt(s.spent - prevSpent)}` : `توفير ${fmt(prevSpent - s.spent)}`}`
+      : 'مفيش بيانات للشهر اللي فات'}</div>
+  </section>
+
+  <div class="sechead"><h3>المصادر</h3><span>هيستحق أول ${monthLabel(nextM, true)}</span></div>
+  <div class="money">
+    <div class="mrow c-acc">
+      ${ic('wallet')}
+      <span class="mid"><span class="t">${esc(accountSource().name)}</span><span class="s">مصاريف ${monthLabel(mkey, true)} · خصم فوري</span></span>
+      <span class="amt">${fmt(accSpend)}</span>
+    </div>
+    ${cards.map((c) => {
+      const si = sourceIcon(c.source);
+      return `
+    <div class="mrow ${si.cls}">
+      ${ic(si.icon)}
+      <span class="mid"><span class="t">${esc(c.source.name)}</span><span class="s">${c.total ? `${monthLabel(mkey, true)}${c.paid ? ' · اتسدد ✓' : ' · لسه ما اتدفعتش'}` : 'مفيش مصاريف'}</span></span>
+      <span class="amt">${fmt(c.total)}</span>
+      ${c.total ? `<button class="pay ${c.settled ? 'done' : ''}" data-act="settle" data-id="${c.source.id}" data-m="${mkey}">${c.settled ? 'اتسدد ✓' : 'سدّد'}</button>` : ''}
+    </div>`;
+    }).join('')}
+    <div class="mrow tot">
+      <span class="mid"><span class="t">إجمالي الكروت · يتخصم أول ${monthLabel(nextM, true)}</span><span class="s">${cardLeft < cardTotal ? `من إجمالي ${fmt(cardTotal)} · الباقي اتسدد` : 'بيتسجل سداد مش مصروف'}</span></span>
+      <span class="amt">${fmt(cardLeft)}</span>
+    </div>
+  </div>
+
+  <div class="sechead"><h3>التصنيفات</h3><span>${monthLabel(mkey, true)} مقابل ${monthLabel(prev, true)}</span></div>
+  <div class="card">
+    ${rows.length ? rows.map((r) => {
+      const cat = state.cats.find((c) => c.id === r.cid);
+      const name = cat ? cat.name : 'بدون تصنيف';
+      const glyph = catSvg(cat);
+      return `
+    <div class="cmp">
+      <div class="cmp-head">
+        <span class="cmp-name">${glyph} ${esc(name)}</span>
+        <span class="cmp-val">${fmt(r.total)}${r.prev ? ` <span class="muted">/ ${fmt(r.prev)}</span>` : ''}</span>
+      </div>
+      <div class="cmp-bars">
+        <div class="cmp-bar"><i style="width:${Math.round((r.total / maxv) * 100)}%"></i></div>
+        ${r.prev ? `<div class="cmp-bar"><i class="prev" style="width:${Math.round((r.prev / maxv) * 100)}%"></i></div>` : ''}
+      </div>
+    </div>`;
+    }).join('') : '<div class="empty">مفيش مصاريف في الشهر ده.</div>'}
+  </div>
+
+  <div class="sechead"><h3>الالتزامات</h3><a href="#/commitments">إدارة</a></div>
+  <div class="card">
+    ${s.commits.length ? `
+    <div class="kv"><span>إجمالي ${monthLabel(mkey, true)}</span><b>${fmt(s.committedTotal)}</b></div>
+    <div class="kv"><span>اتدفع</span><b class="ok">${fmt(s.committedPaid)}</b></div>
+    <div class="kv"><span>فاضل</span><b class="warn">${fmt(s.committedLeft)}</b></div>`
+      : '<div class="empty">مفيش التزامات مسجلة.</div>'}
+  </div>
+
+  <div class="sechead"><h3>كل الحركات</h3><span>${s.rows.length} حركة</span></div>
+  ${groups.length ? groups.map((g) => `
+  <div class="daygroup">
+    <div class="dayhead"><span>${g.label}</span><b>${fmt(g.total)}</b></div>
+    <div class="list">
+      ${g.items.map((e) => {
+        const cat = state.cats.find((c) => c.id === e.categoryId);
+        const src = sourceOf(e);
+        const si = sourceIcon(src);
+        return `
+      <div class="row ${si.cls}">
+        <span class="avatar">${catSvg(cat)}</span>
+        <span class="mid">
+          <span class="t">${esc(e.note || (cat ? cat.name : 'مصروف'))}</span>
+          <span class="s"><span class="chip-s">${esc(src.name)}</span>${esc(cat ? cat.name : 'بدون تصنيف')} · ${e.spentAt.slice(11, 16)}</span>
+        </span>
+        <span class="amt">${fmt(e.amount)}</span>
+        <button class="del-btn" data-act="del-expense" data-id="${e.id}" aria-label="مسح">${ICONS.trash}</button>
+      </div>`;
+      }).join('')}
+    </div>
+  </div>`).join('') : '<div class="card"><div class="empty">مفيش حركات في الشهر ده.</div></div>'}`;
+
+  $$('[data-nav-m]').forEach((b) => b.addEventListener('click', () => go(`#/month?m=${b.dataset.navM}`)));
+  $$('[data-act="settle"]').forEach((b) => b.addEventListener('click', async () => {
+    await settleCard(b.dataset.id, b.dataset.m);
+  }));
+  $$('[data-act="del-expense"]').forEach((b) => b.addEventListener('click', async () => {
+    if (!confirm('تمسح الحركة دي؟')) return;
+    await dbDel('expenses', Number(b.dataset.id));
+    toast('اتمسحت');
+    route();
+  }));
+}
+
+/* ---------------------------------------------------------------- commitments */
+async function togglePay(commitmentId, month) {
+  const payments = await dbAll('payments');
+  const existing = payments.find((p) => p.commitmentId === commitmentId && p.month === month);
+  if (existing) { await dbDel('payments', existing.id); return; }
+  const c = (await dbAll('commitments')).find((x) => x.id === commitmentId);
+  if (!c) return;
+  await dbPut('payments', { commitmentId, month, amount: c.amount, paidAt: nowISO() });
+}
+
+async function renderCommitments() {
+  const mkey = monthKey();
+  const s = await summary(mkey);
+  const { running, finished } = await allCommitments(mkey);
+
+  $('#view').innerHTML = `
+  <header class="bar"><div class="brand"><span class="dotmark"></span><span class="bname">الالتزامات</span></div></header>
+
+  <section class="hero">
+    <div class="hlabel">التزامات ${monthLabel(mkey)}</div>
+    <div class="hamt"><span class="num">${fmt(s.committedTotal)}</span><span class="cur">ج.م</span></div>
+    <div class="hsub">أقساط ${fmt(s.instalmentsTotal)} · ثابت ${fmt(s.fixedTotal)}</div>
+    <div class="hfoot"><span>اتدفع <b>${fmt(s.committedPaid)}</b></span><span>فاضل <b>${fmt(s.committedLeft)}</b></span></div>
+  </section>
+
+  <div class="sechead"><h3>التزاماتك</h3><span>${running.length}</span></div>
+  <div class="list">
+    ${running.length ? running.map((c) => `
+    <div class="crow">
+      <div class="crow-top">
+        ${ic('receipt', c.kind === 'instalment' ? 'c-wallet' : 'c-card')}
+        <span class="mid">
+          <span class="t">${esc(c.name)}</span>
+          <span class="s">${c.kind === 'instalment' ? `قسط · فاضل ${c.remainingMonths} من ${c.totalMonths} شهر` : 'ثابت كل شهر'}${c.note ? ` · ${esc(c.note)}` : ''}</span>
+        </span>
+        <span class="row-amount ${c.paid ? 'muted' : ''}">${fmt(c.amount)}</span>
+        <button class="mini-btn ${c.paid ? '' : 'gold'}" data-act="pay" data-id="${c.id}" data-m="${mkey}">${c.paid ? 'اتدفع ✓' : 'دفعت'}</button>
+        <button class="del-btn" data-act="edit" data-id="${c.id}" aria-label="تعديل">${ICONS.pencil}</button>
+      </div>
+      ${c.kind === 'instalment' ? `
+      <div class="inst-foot">
+        <div class="inst-bar"><i style="width:${Math.round((c.paidMonths / Math.max(1, c.totalMonths)) * 100)}%"></i></div>
+        <span class="inst-end">بيخلص <b>${c.endLabel}</b></span>
+      </div>` : ''}
+    </div>`).join('') : '<div class="empty">مفيش التزامات. ضيف تحويلات وأقساط من تحت.</div>'}
+  </div>
+
+  ${finished.length ? `
+  <div class="sechead"><h3>أقساط خلصت</h3><span>مش محسوبة في الشهر</span></div>
+  <div class="list">
+    ${finished.map((c) => `
+    <div class="row">
+      ${ic('receipt', 'c-wallet')}
+      <span class="mid"><span class="t">${esc(c.name)}</span><span class="s">خلص في ${c.endLabel} · ${c.totalMonths} شهر</span></span>
+      <span class="amt">${fmt(c.amount)}</span>
+      <button class="del-btn" data-act="del-commitment" data-id="${c.id}" aria-label="مسح">${ICONS.trash}</button>
+    </div>`).join('')}
+  </div>` : ''}
+
+  <div class="sechead"><h3>ضيف التزام</h3></div>
+  <div class="card">
+    <form class="form" id="commit-form">
+      <label class="field"><span>الاسم</span>
+        <input type="text" id="c-name" maxlength="60" required></label>
+      <label class="field"><span>المبلغ الشهري (ج.م)</span>
+        <input type="text" id="c-amount" inputmode="decimal" required></label>
+      <div class="field"><span>النوع</span>
+        <div class="seg">
+          <label><input type="radio" name="kind" value="instalment" checked> قسط</label>
+          <label><input type="radio" name="kind" value="fixed"> ثابت كل شهر</label>
+        </div>
+      </div>
+      <label class="field" id="months-field"><span>فاضل كام شهر؟ (من الشهر ده)</span>
+        <input type="number" id="c-months" min="1" max="120" value="6"></label>
+      <label class="field"><span>ملاحظة (اختياري)</span>
+        <input type="text" id="c-note" maxlength="80"></label>
+      <button type="submit" class="save">ضيف الالتزام</button>
+    </form>
+  </div>`;
+
+  const monthsField = $('#months-field');
+  const sync = () => {
+    const kind = $('input[name="kind"]:checked').value;
+    monthsField.hidden = kind !== 'instalment';
+  };
+  $$('input[name="kind"]').forEach((r) => r.addEventListener('change', sync));
+  sync();
+
+  $('#commit-form').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const name = $('#c-name').value.trim();
+    const amount = parseMoney($('#c-amount').value);
+    const kind = $('input[name="kind"]:checked').value;
+    const months = Number($('#c-months').value);
+    if (!name) return toast('اكتب اسم الالتزام');
+    if (!amount || amount <= 0) return toast('اكتب المبلغ');
+    if (kind === 'instalment' && (!months || months < 1)) return toast('اكتب عدد الشهور');
+    await dbPut('commitments', {
+      name, amount, kind,
+      monthsTotal: kind === 'instalment' ? months : null,
+      startMonth: kind === 'instalment' ? monthKey() : null,
+      note: $('#c-note').value.trim(), active: 1, createdAt: nowISO(),
+    });
+    toast('تمت الإضافة');
+    route();
+  });
+
+  $$('[data-act="pay"]').forEach((b) => b.addEventListener('click', async () => {
+    await togglePay(Number(b.dataset.id), b.dataset.m);
+    route();
+  }));
+  $$('[data-act="edit"]').forEach((b) => b.addEventListener('click', () => openCommitmentSheet(Number(b.dataset.id))));
+  $$('[data-act="del-commitment"]').forEach((b) => b.addEventListener('click', async () => {
+    if (!confirm('تمسح الالتزام ده؟')) return;
+    await deleteCommitment(Number(b.dataset.id));
+    toast('اتمسح');
+    route();
+  }));
+}
+
+async function deleteCommitment(id) {
+  await dbDel('commitments', id);
+  const payments = await dbAll('payments');
+  for (const p of payments.filter((x) => x.commitmentId === id)) await dbDel('payments', p.id);
+}
+
+async function openCommitmentSheet(id) {
+  const c = (await dbAll('commitments')).find((x) => x.id === id);
+  if (!c) return;
+  const wrap = document.createElement('div');
+  wrap.className = 'sheet-backdrop';
+  wrap.innerHTML = `
+  <div class="sheet">
+    <h2>تعديل التزام</h2>
+    <form class="form" id="edit-form">
+      <label class="field"><span>الاسم</span><input type="text" id="e-name" value="${esc(c.name)}" maxlength="60" required></label>
+      <label class="field"><span>المبلغ الشهري (ج.م)</span><input type="text" id="e-amount" inputmode="decimal" value="${fmt(c.amount)}" required></label>
+      ${c.kind === 'instalment' ? `<label class="field"><span>عدد الشهور المتبقية (من الشهر ده)</span><input type="number" id="e-months" min="1" max="120" value="${c.monthsTotal || 1}"></label>` : ''}
+      <label class="field"><span>ملاحظة</span><input type="text" id="e-note" value="${esc(c.note || '')}" maxlength="80"></label>
+      <div class="sheet-actions">
+        <button type="button" class="btn-plain" id="e-cancel">إلغاء</button>
+        <button type="submit" class="save">احفظ</button>
+      </div>
+      <button type="button" class="danger-btn" id="e-delete">امسح الالتزام</button>
+    </form>
+  </div>`;
+  document.body.appendChild(wrap);
+  wrap.addEventListener('click', (ev) => { if (ev.target === wrap) wrap.remove(); });
+  $('#e-cancel', wrap).addEventListener('click', () => wrap.remove());
+  $('#e-delete', wrap).addEventListener('click', async () => {
+    if (!confirm('تمسح الالتزام ده؟')) return;
+    await deleteCommitment(id);
+    wrap.remove();
+    toast('اتمسح');
+    route();
+  });
+  $('#edit-form', wrap).addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const name = $('#e-name', wrap).value.trim();
+    const amount = parseMoney($('#e-amount', wrap).value);
+    if (!name || !amount || amount <= 0) return toast('راجع الاسم والمبلغ');
+    const upd = Object.assign({}, c, { name, amount, note: $('#e-note', wrap).value.trim() });
+    if (c.kind === 'instalment') {
+      const months = Number($('#e-months', wrap).value);
+      if (months > 0) { upd.monthsTotal = months; upd.startMonth = monthKey(); }
+    }
+    await dbPut('commitments', upd);
+    wrap.remove();
+    toast('اتحفظ');
+    route();
+  });
+}
+
+/* ---------------------------------------------------------------- bank */
+async function renderBank() {
+  const cur = await latestBalance();
+  const all = await dbAll('balances');
+  all.sort((a, b) => (a.asOf < b.asOf ? 1 : a.asOf > b.asOf ? -1 : b.id - a.id));
+  const s = await summary(monthKey());
+  const mkey = monthKey();
+  const cards = await cardsForMonth(mkey);
+  const cardLeft = cards.reduce((a, c) => a + c.left, 0);
+  const prevCards = await cardsForMonth(monthAdd(mkey, -1));
+  const dueNow = prevCards.reduce((a, c) => a + c.left, 0);
+
+  $('#view').innerHTML = `
+  <header class="bar">
+    <button class="iconbtn plain" data-act="back" aria-label="رجوع">${ICONS.next}</button>
+    <div class="bar-title">رصيد الحساب</div>
+    <span style="width:38px"></span>
+  </header>
+
+  <section class="hero">
+    <div class="hlabel">الرصيد الحالي</div>
+    <div class="hamt"><span class="num">${cur ? fmt(cur.amount) : '—'}</span><span class="cur">ج.م</span></div>
+    <div class="hsub">${cur ? `آخر تحديث ${cur.asOf.slice(8, 10)}/${cur.asOf.slice(5, 7)} الساعة ${cur.asOf.slice(11, 16)}` : 'لسه مسجلش رصيد'}</div>
+  </section>
+
+  <div class="card">
+    <div class="card-head"><h2>علاقته بالمستحقات</h2></div>
+    <div class="kv"><span>مستحق من الشهر اللي فات</span><b class="warn">${fmt(dueNow)}</b></div>
+    <div class="kv"><span>كروت ${monthLabel(mkey, true)} (تتخصم أول ${monthLabel(monthAdd(mkey, 1), true)})</span><b>${fmt(cardLeft)}</b></div>
+    <div class="kv"><span>التزامات لسه ما اتدفعتش</span><b>${fmt(s.committedLeft)}</b></div>
+    <div class="kv"><span>الرصيد بعد كل المستحقات</span><b class="${(cur ? cur.amount : 0) - cardLeft - dueNow - s.committedLeft < 0 ? 'warn' : 'ok'}">${fmt((cur ? cur.amount : 0) - cardLeft - dueNow - s.committedLeft)}</b></div>
+    <div class="kv"><span>فاضل لك من المرتب</span><b>${fmt(s.left)}</b></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>حدّث الرصيد</h2></div>
+    <form class="form" id="bank-form">
+      <label class="field"><span>الرصيد اللي في حسابك دلوقتي (ج.م)</span>
+        <input type="text" id="b-amount" inputmode="decimal" value="${cur ? fmt(cur.amount) : ''}" required></label>
+      <label class="field"><span>ملاحظة (اختياري)</span>
+        <input type="text" id="b-note" maxlength="80" placeholder="مثلاً: بعد ما قبضت"></label>
+      <button type="submit" class="save">احفظ الرصيد</button>
+    </form>
+  </div>
+
+  <div class="sechead"><h3>آخر التحديثات</h3><span>${all.length}</span></div>
+  <div class="list">
+    ${all.length ? all.slice(0, 12).map((b) => `
+    <div class="row">
+      ${ic(b.note && b.note.indexOf('سداد') === 0 ? 'card' : 'bank', b.note && b.note.indexOf('سداد') === 0 ? 'c-card' : 'c-acc')}
+      <span class="mid"><span class="t">${esc(b.note || 'تحديث رصيد')}</span><span class="s">${b.asOf.slice(8, 10)}/${b.asOf.slice(5, 7)} · ${b.asOf.slice(11, 16)}</span></span>
+      <span class="amt">${fmt(b.amount)}</span>
+    </div>`).join('') : '<div class="empty">لسه مفيش تحديثات.</div>'}
+  </div>`;
+
+  $('[data-act="back"]').addEventListener('click', () => go('#/home'));
+  $('#bank-form').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const amount = parseMoney($('#b-amount').value);
+    if (amount == null) return toast('اكتب الرصيد');
+    await dbPut('balances', { amount, note: $('#b-note').value.trim() || 'تحديث رصيد', asOf: nowISO() });
+    toast('اتحفظ');
+    route();
+  });
+}
+
+/* ---------------------------------------------------------------- settings */
+async function renderSettings() {
+  const cats = state.cats;
+  const counts = {
+    expenses: (await dbAll('expenses')).length,
+    commitments: (await dbAll('commitments')).length,
+    balances: (await dbAll('balances')).length,
+  };
+  const cards = cardSources();
+
+  $('#view').innerHTML = `
+  <header class="bar"><div class="brand"><span class="dotmark"></span><span class="bname">الإعدادات</span></div></header>
+
+  <div class="card">
+    <div class="card-head"><h2>المرتب</h2></div>
+    <form class="form" id="profile-form">
+      <label class="field"><span>المرتب الشهري (ج.م)</span>
+        <input type="text" id="s-salary" inputmode="decimal" value="${fmt(state.salary)}" required></label>
+      <label class="field"><span>يوم القبض في الشهر</span>
+        <input type="number" id="s-payday" min="1" max="31" value="${state.payday}" required></label>
+      <button type="submit" class="save">احفظ</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>المصادر</h2><span class="muted">${state.sources.length}</span></div>
+    <p class="fine">الحساب بيدفع منه على طول، والكروت بتتجمع كل شهر وبتتسدد أول الشهر اللي بعده من رصيد الحساب.</p>
+    <div class="srcrow c-acc">
+      <span class="sico">${ICONS.wallet}</span>
+      <input type="text" class="srcname" data-id="${accountSource().id}" value="${esc(accountSource().name)}" maxlength="30">
+      <button class="mini-btn" data-act="save-src" data-id="${accountSource().id}">حفظ</button>
+      <span class="tag">أساسي</span>
+    </div>
+    ${cards.map((s) => {
+      const si = sourceIcon(s);
+      return `
+    <div class="srcrow ${si.cls}">
+      <span class="sico">${ICONS[si.icon]}</span>
+      <input type="text" class="srcname" data-id="${s.id}" value="${esc(s.name)}" maxlength="30">
+      <button class="mini-btn" data-act="save-src" data-id="${s.id}">حفظ</button>
+      <button class="del-btn" data-act="del-src" data-id="${s.id}" aria-label="مسح">${ICONS.trash}</button>
+    </div>`;
+    }).join('')}
+    <form class="form" id="src-add-form" style="margin-top:10px">
+      <label class="field"><span>مصدر جديد</span>
+        <input type="text" id="new-src" maxlength="30" placeholder="مثلاً: فيزا الأهلي"></label>
+      <div class="field"><span>النوع</span>
+        <div class="seg">
+          <label><input type="radio" name="srctype" value="card" checked> كرت</label>
+          <label><input type="radio" name="srctype" value="wallet"> محفظة</label>
+        </div>
+      </div>
+      <button type="submit" class="wide-btn">ضيف المصدر</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>التصنيفات</h2><span class="muted">${cats.length}</span></div>
+    ${cats.map((c) => `
+    <div class="catline">
+      <form class="catrow" data-cat="${c.id}">
+        <span class="cat-ic">${catSvg(c)}</span>
+        <input type="text" class="name-input" name="name" value="${esc(c.name)}" maxlength="40">
+        <button class="mini-btn" type="submit">حفظ</button>
+      </form>
+      <button class="del-btn" data-act="del-cat" data-id="${c.id}" aria-label="مسح">${ICONS.trash}</button>
+    </div>`).join('')}
+    <div class="catline">
+      <form class="catrow" id="cat-add-form">
+        <span class="cat-ic">${ICONS.box}</span>
+        <input type="text" class="name-input" id="new-cat" placeholder="تصنيف جديد" maxlength="40">
+        <button class="mini-btn" type="submit">ضيف</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>الرقم السري</h2></div>
+    <form class="form" id="pin-form">
+      <label class="field"><span>الرقم الحالي</span><input type="password" id="p-old" inputmode="numeric" maxlength="6" required></label>
+      <label class="field"><span>الرقم الجديد (٤ لـ ٦ أرقام)</span><input type="password" id="p-new" inputmode="numeric" maxlength="6" required></label>
+      <label class="field"><span>تأكيد الرقم الجديد</span><input type="password" id="p-new2" inputmode="numeric" maxlength="6" required></label>
+      <button type="submit" class="save">غيّر الرقم</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>النسخ الاحتياطي</h2></div>
+    <p class="fine">نزّل ملف فيه كل حاجة (المرتب، المصادر، الالتزامات، المصاريف، الأرصدة، السدادات). احتفظ بيه بره الموبايل، ولو غيّرت الموبايل استورد الملف ده على الجديد.</p>
+    <button class="wide-btn" id="export-btn">نزّل نسخة احتياطية (JSON)</button>
+    <button class="wide-btn" id="import-btn">استورد نسخة احتياطية</button>
+    <input type="file" id="import-file" class="file-input" accept="application/json,.json">
+    <p class="fine" id="import-note"></p>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>التطبيق</h2></div>
+    <div class="kv"><span>الحركات المسجلة</span><b>${counts.expenses}</b></div>
+    <div class="kv"><span>الالتزامات</span><b>${counts.commitments}</b></div>
+    <div class="kv"><span>تحديثات الرصيد</span><b>${counts.balances}</b></div>
+    <div class="kv"><span>المصادر</span><b>${state.sources.length}</b></div>
+    <div class="kv"><span>مكان حفظ البيانات</span><b class="path">${backend === 'idb' ? 'IndexedDB' : backend === 'ls' ? 'localStorage' : 'memory only'}</b></div>
+    <button class="wide-btn" id="install-btn" hidden>ثبّت التطبيق على الشاشة الرئيسية</button>
+    <button class="wide-btn ghost" id="lock-btn">اقفل التطبيق</button>
+    <p class="fine">فلوسي 2.0 · كل البيانات على الموبايل، مفيش سيرفر ولا إنترنت.</p>
+  </div>`;
+
+  $('#profile-form').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const salary = parseMoney($('#s-salary').value);
+    const payday = Number($('#s-payday').value);
+    if (!salary || salary <= 0) return toast('اكتب المرتب');
+    if (!(payday >= 1 && payday <= 31)) return toast('يوم القبض من ١ لـ ٣١');
+    await kvSet('salary', salary);
+    await kvSet('payday', payday);
+    toast('اتحفظ');
+    route();
+  });
+
+  /* المصادر */
+  $$('[data-act="save-src"]').forEach((b) => b.addEventListener('click', async () => {
+    const id = b.dataset.id;
+    const input = $(`.srcname[data-id="${id}"]`);
+    const name = input ? input.value.trim() : '';
+    if (!name) return toast('اكتب اسم المصدر');
+    const list = await loadSources();
+    const s = list.find((x) => x.id === id);
+    if (!s) return;
+    s.name = name;
+    await saveSources(list);
+    toast('اتحفظ');
+    route();
+  }));
+
+  $$('.srcname').forEach((inp) => inp.addEventListener('keydown', (ev) => {
+    if (ev.key !== 'Enter') return;
+    ev.preventDefault();
+    const b = $(`[data-act="save-src"][data-id="${inp.dataset.id}"]`);
+    if (b) b.click();
+  }));
+
+  $$('[data-act="del-src"]').forEach((b) => b.addEventListener('click', async () => {
+    if (!confirm('تمسح المصدر ده؟ الحركات القديمة هتفضل موجودة على الحساب.')) return;
+    const id = b.dataset.id;
+    const list = (await loadSources()).filter((x) => x.id !== id);
+    await saveSources(list);
+    const exps = await dbAll('expenses');
+    for (const e of exps.filter((x) => x.sourceId === id)) { e.sourceId = accountSource().id; await dbPut('expenses', e); }
+    const settled = await loadSettlements();
+    await saveSettlements(settled.filter((x) => x.sourceId !== id));
+    toast('اتمسح');
+    route();
+  }));
+
+  $('#src-add-form').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const name = $('#new-src').value.trim();
+    if (!name) return toast('اكتب اسم المصدر');
+    const type = $('input[name="srctype"]:checked').value;
+    const list = await loadSources();
+    list.push({ id: 's' + Date.now(), name, kind: 'card', type });
+    await saveSources(list);
+    toast('تمت الإضافة');
+    route();
+  });
+
+  /* التصنيفات */
+  $$('.catrow[data-cat]').forEach((f) => f.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const id = Number(f.dataset.cat);
+    const cat = (await dbAll('categories')).find((c) => c.id === id);
+    if (!cat) return;
+    cat.name = f.querySelector('[name="name"]').value.trim() || cat.name;
+    await dbPut('categories', cat);
+    toast('اتحفظ');
+    route();
+  }));
+
+  $$('[data-act="del-cat"]').forEach((b) => b.addEventListener('click', async () => {
+    if (!confirm('تمسح التصنيف؟ الحركات القديمة هتفضل موجودة بدون تصنيف.')) return;
+    const id = Number(b.dataset.id);
+    const cat = (await dbAll('categories')).find((c) => c.id === id);
+    if (cat) { cat.archived = 1; await dbPut('categories', cat); }
+    const exps = await dbAll('expenses');
+    for (const e of exps.filter((x) => x.categoryId === id)) { e.categoryId = null; await dbPut('expenses', e); }
+    toast('اتمسح');
+    route();
+  }));
+
+  $('#cat-add-form').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const name = $('#new-cat').value.trim();
+    if (!name) return;
+    const n = (await dbAll('categories')).length;
+    await dbPut('categories', { name, icon: 'box', color: PALETTE[n % PALETTE.length], sort: n, archived: 0 });
+    toast('تمت الإضافة');
+    route();
+  });
+
+  $('#pin-form').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const old = $('#p-old').value.trim(), nw = $('#p-new').value.trim(), nw2 = $('#p-new2').value.trim();
+    if (!(await checkPin(old))) return toast('الرقم الحالي غلط');
+    if (!/^\d{4,6}$/.test(nw)) return toast('الرقم الجديد ٤ لـ ٦ أرقام');
+    if (nw !== nw2) return toast('الرقمين الجدد مش زي بعض');
+    await setPin(nw);
+    toast('الرقم السري اتغير');
+    route();
+  });
+
+  $('#export-btn').addEventListener('click', exportData);
+  $('#import-btn').addEventListener('click', () => $('#import-file').click());
+  $('#import-file').addEventListener('change', importData);
+  $('#lock-btn').addEventListener('click', () => { lockNow(); go('#/unlock'); });
+  const installBtn = $('#install-btn');
+  if (window.__installPrompt) {
+    installBtn.hidden = false;
+    installBtn.addEventListener('click', async () => {
+      window.__installPrompt.prompt();
+      await window.__installPrompt.userChoice;
+      window.__installPrompt = null;
+      installBtn.hidden = true;
+    });
+  }
+}
+
+/* ---------------------------------------------------------------- export / import */
+async function exportData() {
+  const data = {
+    app: 'floosi',
+    version: 2,
+    exportedAt: nowISO(),
+    kv: {},
+    categories: await dbAll('categories'),
+    expenses: await dbAll('expenses'),
+    commitments: await dbAll('commitments'),
+    payments: await dbAll('payments'),
+    balances: await dbAll('balances'),
+  };
+  for (const row of await dbAll('kv')) data.kv[row.k] = row.v;
+  const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `floosi-backup-${todayISO()}.json`;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  toast('النسخة جاهزة');
+}
+
+async function importData(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const note = $('#import-note');
+  try {
+    const text = await file.text();
+    const data = JSON.parse(text);
+    if (!data || data.app !== 'floosi') throw new Error('الملف مش نسخة من فلوسي');
+    const counts = `${(data.expenses || []).length} حركة و${(data.commitments || []).length} التزام`;
+    if (!confirm(`هتستبدل كل البيانات الحالية باللي في الملف (${counts}). متأكد؟`)) { ev.target.value = ''; return; }
+    for (const store of ['expenses', 'commitments', 'payments', 'balances', 'categories', 'kv']) {
+      await dbClear(store);
+    }
+    for (const c of data.categories || []) await dbPut('categories', c);
+    for (const e of data.expenses || []) await dbPut('expenses', e);
+    for (const c of data.commitments || []) await dbPut('commitments', c);
+    for (const p of data.payments || []) await dbPut('payments', p);
+    for (const b of data.balances || []) await dbPut('balances', b);
+    for (const [k, v] of Object.entries(data.kv || {})) await kvSet(k, v);
+    await ensureSeed();
+    await loadSettings();
+    note.textContent = 'تم الاستيراد.';
+    toast('تم استيراد النسخة');
+    markUnlocked();
+    go('#/home');
+  } catch (err) {
+    note.textContent = 'الملف مش مقروء أو مش نسخة من فلوسي.';
+    toast('الملف مش مقروء');
+  } finally {
+    ev.target.value = '';
+  }
+}
+
+/* ---------------------------------------------------------------- boot */
+window.addEventListener('beforeinstallprompt', (ev) => {
+  ev.preventDefault();
+  window.__installPrompt = ev;
+});
+
+window.addEventListener('hashchange', route);
+
+(async function boot() {
+  try {
+    await openDB();
+    await ensureSeed();
+    await loadSettings();
+    if (!location.hash) location.replace('#/home');
+    await route();
+  } catch (err) {
+    document.getElementById('view').innerHTML =
+      '<div class="card" style="margin-top:40px"><h2>حصلت مشكلة</h2><p class="fine">' + esc(err && err.message || err) + '</p></div>';
+  }
+})();
+</script>
+</body>
+</html>
